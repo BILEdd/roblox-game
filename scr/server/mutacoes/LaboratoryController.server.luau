@@ -21,7 +21,7 @@ pedido.OnServerInvoke = function(player, numero, acao, ids)
 	if dados.ocupada or os.clock() - (ultimo[player] or 0) < 0.3 then
 		return false, "Aguarde um instante"
 	end
-	if acao ~= "Aplicar" and acao ~= "Limpar" then return false, "Ação inválida" end
+	if acao ~= "Aplicar" and acao ~= "Limpar" and acao ~= "Animar" then return false, "Ação inválida" end
 
 	ultimo[player], dados.ocupada = os.clock(), true
 	local ok, sucesso, mensagem = pcall(Servico[acao], dados, ids)

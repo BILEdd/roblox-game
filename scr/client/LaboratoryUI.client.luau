@@ -30,7 +30,7 @@ end
 local gui = novo("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"),
 	{ Name = "ExperimentoUI", ResetOnSpawn = false, Enabled = false, DisplayOrder = 5 })
 local janela = canto(novo("Frame", gui, { AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(700, 440), BackgroundColor3 = FUNDO }))
+	Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(700, 486), BackgroundColor3 = FUNDO }))
 novo("UIStroke", janela, { Color = AZUL, Thickness = 2 })
 local escala = novo("UIScale", janela, {})
 
@@ -48,6 +48,8 @@ local estado = texto(janela, 462, 232, 222, 88, "")
 estado.TextColor3 = Color3.fromRGB(120, 220, 255)
 local aplicar = botao(janela, 462, 328, 222, 44, "APLICAR EXPERIMENTO", AZUL)
 local remover = botao(janela, 462, 380, 222, 44, "REMOVER MODIFICAÇÕES", Color3.fromRGB(180, 55, 60))
+
+fechar.Modal = true -- libera o mouse em primeira pessoa
 
 local selecao, cards, salaAtual, ocupado = {}, {}, nil, false
 
@@ -88,11 +90,11 @@ local function mostrar(e)
 	estado.Text = "ESTADO\n" .. e.texto .. (e.detalhe and ("\n" .. e.detalhe) or "")
 end
 
-local function enviar(acao)
+local function enviar(acao, dado)
 	if ocupado then return end
 	ocupado = true
 	estado.Text = "Processando experimento..."
-	local ok, sucesso, resposta = pcall(pedido.InvokeServer, pedido, salaAtual, acao, selecao)
+	local ok, sucesso, resposta = pcall(pedido.InvokeServer, pedido, salaAtual, acao, dado or selecao)
 	ocupado = false
 	if ok and sucesso then
 		if acao == "Limpar" then table.clear(selecao) atualizar() end
@@ -100,6 +102,11 @@ local function enviar(acao)
 	else
 		estado.Text = ok and resposta or "Falha de comunicação"
 	end
+end
+
+for i, nome in { "Parado", "Andar", "Correr", "Pular", "Cair", "Acenar", "Apontar", "Dançar" } do
+	local b = botao(janela, 16 + (i - 1) * 84, 434, 80, 40, nome, CARD)
+	b.Activated:Connect(function() enviar("Animar", nome) end)
 end
 
 aplicar.Activated:Connect(function() enviar("Aplicar") end)
@@ -113,7 +120,7 @@ abrir.OnClientEvent:Connect(function(sala, nome, e)
 	mostrar(e)
 	atualizar()
 	local tela = workspace.CurrentCamera.ViewportSize
-	local alvo = math.min(1, (tela.X - 20) / 700, (tela.Y - 80) / 440)
+	local alvo = math.min(1, (tela.X - 20) / 700, (tela.Y - 80) / 486)
 	gui.Enabled = true
 	escala.Scale = alvo * 0.85
 	TweenService:Create(escala, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = alvo }):Play()

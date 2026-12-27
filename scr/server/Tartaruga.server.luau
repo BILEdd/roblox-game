@@ -108,24 +108,30 @@ corpo.Parent = modelo
 modelo.PrimaryPart = corpo
 modelo.Parent = pasta
 
--- balão de fala
-local balao = Instance.new("BillboardGui")
-balao.Name = "Fala"
-balao.Size = UDim2.fromScale(7, 1.6)
-balao.StudsOffsetWorldSpace = V(0, 4, 0)
-balao.MaxDistance = 80
-balao.Enabled = false
-balao.Adornee = corpo
-balao.Parent = corpo
-local texto = Instance.new("TextLabel")
-texto.Size = UDim2.fromScale(1, 1)
-texto.BackgroundColor3 = BRANCO
-texto.TextColor3 = PRETO
-texto.Font = Enum.Font.GothamBlack
-texto.TextScaled = true
-texto.Text = FALA
-texto.Parent = balao
-Instance.new("UICorner").Parent = texto
+local Balao = require(script.Parent.Balao)
+
+-- se existir ServerStorage.LabAssets.Tartaruga, usa esse modelo 3D
+local assets = game:GetService("ServerStorage"):FindFirstChild("LabAssets")
+local modelo3d = assets and assets:FindFirstChild("Tartaruga")
+local visual, ajuste
+if modelo3d and modelo3d:IsA("Model") then
+	for _, p in modelo:GetDescendants() do
+		if p:IsA("BasePart") then p.Transparency = 1 end
+	end
+	visual = modelo3d:Clone()
+	for _, d in visual:GetDescendants() do
+		if d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored, d.CanCollide, d.CanTouch = true, false, false
+		end
+	end
+	local cf, tam = visual:GetBoundingBox()
+	local base = CFrame.new(cf.Position - V(0, tam.Y / 2, 0))
+		* CFrame.Angles(0, math.rad(visual:GetAttribute("GiroY") or 0), 0)
+	ajuste = base:ToObjectSpace(visual:GetPivot())
+	visual.Parent = modelo
+end
 
 local filtro = OverlapParams.new()
 filtro.FilterType = Enum.RaycastFilterType.Exclude
@@ -165,7 +171,6 @@ local passo = 0
 local partes, cframes = {}, {}
 local relogio = 0
 local proximaFala = 4
-local fimFala = 0
 local proximoLevante = sorte:NextNumber(10, 18)
 local tempoLevante = nil -- nil = andando de quatro
 
@@ -177,8 +182,7 @@ local function suave(x)
 end
 
 local function falar()
-	balao.Enabled = true
-	fimFala = relogio + 2.5
+	Balao.Falar(corpo, FALA)
 	proximaFala = relogio + sorte:NextNumber(8, 15)
 end
 
@@ -187,7 +191,6 @@ RunService.Heartbeat:Connect(function(dt)
 	relogio += dt
 
 	if relogio >= proximaFala then falar() end
-	if balao.Enabled and relogio >= fimFala then balao.Enabled = false end
 
 	-- levantar devagar, ficar em pé e voltar
 	local emPe = 0 -- 0 = quatro patas, 1 = duas
@@ -272,4 +275,5 @@ RunService.Heartbeat:Connect(function(dt)
 	table.insert(partes, corpo)
 	table.insert(cframes, raiz * CFrame.new(0, 1.7 + 1.5 * emPe, 0))
 	workspace:BulkMoveTo(partes, cframes, Enum.BulkMoveMode.FireCFrameChanged)
+	if visual then visual:PivotTo(tronco * ajuste) end
 end)

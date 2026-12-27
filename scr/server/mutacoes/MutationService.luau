@@ -6,7 +6,36 @@ local Combinacao = require(script.Parent.CombinationService)
 local Efeitos = require(script.Parent.MutationEffects)
 local Aranha = require(script.Parent.AranhaService)
 
+local Animacoes = require(script.Parent.DummyAnimations)
+local Balao = require(script.Parent.Parent.Balao)
+
 local MutationService = {}
+
+local function tocar(sala)
+	local humanoide = sala.dummy and sala.dummy.Parent and sala.dummy:FindFirstChildOfClass("Humanoid")
+	if not humanoide then return false end
+	local animator = humanoide:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoide)
+	for _, faixa in animator:GetPlayingAnimationTracks() do faixa:Stop(0.2) end
+	for _, a in Animacoes do
+		if a.nome == sala.animacao then
+			local anim = Instance.new("Animation")
+			anim.AnimationId = "rbxassetid://" .. a.id
+			local faixa = animator:LoadAnimation(anim)
+			faixa.Looped = a.loop
+			faixa.Priority = Enum.AnimationPriority.Action
+			faixa:Play(0.2)
+			return true
+		end
+	end
+	return false
+end
+
+function MutationService.Animar(sala, nome)
+	sala.animacao = nome
+	if not tocar(sala) then return false, "Não há cobaia para animar" end
+	Balao.Aleatorio(sala.dummy:FindFirstChild("Head"), "dummy")
+	return true
+end
 
 local function dentro(area, ponto)
 	local cf, tam = area:GetBoundingBox()
@@ -38,8 +67,14 @@ function MutationService.NovaSala(area, nome)
 
 	local dummy = procurarDummy(area)
 	if not dummy then
-		dummy = Players:CreateHumanoidModelFromDescription(
-			Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		-- sem cores definidas o rig nasce todo preto
+		local visual = Instance.new("HumanoidDescription")
+		local pele, roupa = Color3.fromRGB(224, 172, 135), Color3.fromRGB(215, 228, 245)
+		visual.HeadColor, visual.LeftArmColor, visual.RightArmColor = pele, pele, pele
+		visual.TorsoColor = roupa
+		visual.LeftLegColor = Color3.fromRGB(70, 85, 120)
+		visual.RightLegColor = visual.LeftLegColor
+		dummy = Players:CreateHumanoidModelFromDescription(visual, Enum.HumanoidRigType.R15)
 		dummy.Name = "Dummy"
 		dummy.Parent = area
 		Efeitos.Apoiar(dummy, CFrame.lookAt(centro, centro + Vector3.xAxis))
@@ -54,7 +89,8 @@ function MutationService.NovaSala(area, nome)
 	local pivo = dummy:GetPivot()
 	local pe = Vector3.new(pivo.X, cf.Y - tam.Y / 2, pivo.Z)
 
-	return {
+	local sala = {
+		animacao = "Parado",
 		nome = nome,
 		area = area,
 		dummy = dummy,
@@ -64,6 +100,8 @@ function MutationService.NovaSala(area, nome)
 		ocupada = false,
 		estado = { texto = "Cobaia estável", ids = {} },
 	}
+	tocar(sala)
+	return sala
 end
 
 local function restaurar(sala)
@@ -71,6 +109,7 @@ local function restaurar(sala)
 	if sala.dummy then sala.dummy:Destroy() end
 	sala.dummy = sala.molde:Clone()
 	sala.dummy.Parent = sala.pasta
+	tocar(sala)
 end
 
 function MutationService.Limpar(sala)

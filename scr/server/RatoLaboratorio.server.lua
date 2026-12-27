@@ -68,13 +68,13 @@ local function criarPeca(nome, tamanho, cframeLocal, cor, formaEsferica)
     local parte = Instance.new("Part")
     parte.Name = nome
     parte.Size = tamanho * ESCALA
-    parte.CFrame = cframeLocal
+    parte.CFrame = cframeLocal.Rotation + cframeLocal.Position * ESCALA
     parte.Color = cor
     parte.Material = Enum.Material.SmoothPlastic
     parte.Anchored = true
     parte.CanCollide = false
     parte.CanTouch = false
-    parte.CanQuery = false
+    parte.CanQuery = true
     parte.CastShadow = true
 
     if formaEsferica then
@@ -152,6 +152,26 @@ criarPeca(
 
 -- O pivot local fica na base do rato.
 rato.WorldPivot = CFrame.identity
+
+-- se existir ServerStorage.LabAssets.Rato, usa esse modelo 3D no lugar das peças
+local assets = game:GetService("ServerStorage"):FindFirstChild("LabAssets")
+local modelo3d = assets and assets:FindFirstChild(NOME_DO_RATO)
+if modelo3d and modelo3d:IsA("Model") then
+    rato:Destroy()
+    rato = modelo3d:Clone()
+    rato.Name = NOME_DO_RATO
+    for _, d in rato:GetDescendants() do
+        if d:IsA("LuaSourceContainer") then
+            d:Destroy()
+        elseif d:IsA("BasePart") then
+            d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, true
+        end
+    end
+    local cf, tam = rato:GetBoundingBox()
+    rato.PrimaryPart = nil
+    rato.WorldPivot = CFrame.new(cf.Position - Vector3.new(0, tam.Y / 2, 0))
+        * CFrame.Angles(0, math.rad(rato:GetAttribute("GiroY") or 0), 0)
+end
 rato.Parent = laboratorio
 
 -- POSICAO: exatamente sobre a superficie do SpawnLocation.
@@ -215,3 +235,13 @@ conexao = RunService.Heartbeat:Connect(function(dt)
 end)
 
 print("[RATO] Movimento ativado.")
+
+local Balao = require(script.Parent.Balao)
+task.spawn(function()
+    while true do
+        task.wait(math.random(8, 16))
+        if not rato.Parent then break end
+        Balao.Aleatorio(rato:FindFirstChild("Cabeca") or rato:FindFirstChildWhichIsA("BasePart", true), "rato",
+            Color3.fromRGB(255, 220, 225))
+    end
+end)
