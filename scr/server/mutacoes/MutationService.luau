@@ -91,7 +91,7 @@ function MutationService.Aplicar(sala, ids)
 
 	local res = Combinacao.Resolver(Config, limpos)
 	restaurar(sala) -- sempre parte do Dummy original
-	Efeitos.Aplicar(sala.dummy, res, sala.chao)
+	task.spawn(Efeitos.Aplicar, sala.dummy, res, sala.chao)
 	sala.estado = { texto = res.tipo .. ": " .. res.nome, detalhe = res.descricao, ids = limpos }
 	return true
 end

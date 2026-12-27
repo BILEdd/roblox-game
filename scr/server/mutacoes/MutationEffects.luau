@@ -139,6 +139,28 @@ function MutationEffects.Aplicar(model, res, chao)
 				CFrame.new(0, 0, -t.Z / 2 - 0.02), cor2, Enum.Material.Neon)
 		end
 	end
+	if tem.faixas then
+		for _, p in partes do
+			local t = p.Size
+			local voltas = math.max(2, math.floor(t.Y / (0.28 * s)))
+			for n = 1, voltas do
+				local y = -t.Y / 2 + (n - 0.5) * t.Y / voltas
+				soldar(model, p, "Faixa", Vector3.new(t.X + 0.08 * s, 0.16 * s, t.Z + 0.08 * s),
+					CFrame.new(0, y, 0) * CFrame.Angles(0, 0, math.rad(rng:NextNumber(-7, 7))),
+					n % 2 == 0 and Color3.fromRGB(225, 212, 175) or Color3.fromRGB(168, 148, 108),
+					Enum.Material.Fabric)
+			end
+		end
+		-- olhos brilhantes e pontas soltas
+		for _, lado in { -1, 1 } do
+			soldar(model, cabeca, "Olho", Vector3.new(0.22, 0.12, 0.08) * s,
+				CFrame.new(lado * 0.22 * s, 0.1 * s, -cabeca.Size.Z / 2 - 0.06 * s),
+				Color3.fromRGB(255, 190, 40), Enum.Material.Neon)
+			soldar(model, tronco, "PontaSolta", Vector3.new(0.18, 1.3, 0.05) * s,
+				CFrame.new(lado * 0.6 * s, -0.9 * s, -tronco.Size.Z / 2 - 0.1 * s) * CFrame.Angles(0, 0, math.rad(12 * lado)),
+				Color3.fromRGB(196, 178, 138), Enum.Material.Fabric)
+		end
+	end
 
 	if tem.espinhos then
 		for n = -1, 1 do
