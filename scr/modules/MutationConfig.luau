@@ -54,8 +54,10 @@ add("luz", "Luz", "☀️", "Brilho intenso e partículas luminosas.",
 	{ cor = C(255,245,200), material = M.Neon, particulas = { P("brilho", C(255,250,210), 28, 3) }, extras = {"anel","contorno"}, acoes = {"flutuar"} })
 add("monstro", "Monstro", "👹", "Vira uma criatura com chifres e espinhos.",
 	{ cor = C(85,115,60), material = M.Slate, escala = 1.35, particulas = { P("fumaca", C(90,20,20), 5, 1) }, extras = {"chifres","espinhos","contorno"}, acoes = {"tremer"} })
-add("mumia", "Múmia", "🤕", "Faixas antigas enrolam o corpo da cobaia.",
-	{ cor = C(196,178,138), material = M.Fabric, particulas = { P("fumaca", C(170,145,100), 4, -1) }, extras = {"faixas"}, acoes = {"tremer"} })
+
+add("soro_golias", "Soro Golias", "🕷️", "Injeta o soro numa aranha-golias. Use sozinho.",
+	{ particulas = {}, extras = {}, acoes = {} })
+
 local function receita(a, b, nome, descricao, dados)
 	dados.ingredientes, dados.nome, dados.descricao = { a, b }, nome, descricao
 	table.insert(Config.Receitas, dados)

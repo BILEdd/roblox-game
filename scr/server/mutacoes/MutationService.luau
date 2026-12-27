@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("MutationConfig"))
 local Combinacao = require(script.Parent.CombinationService)
 local Efeitos = require(script.Parent.MutationEffects)
+local Aranha = require(script.Parent.AranhaService)
 
 local MutationService = {}
 
@@ -55,6 +56,7 @@ function MutationService.NovaSala(area, nome)
 
 	return {
 		nome = nome,
+		area = area,
 		dummy = dummy,
 		molde = dummy:Clone(),
 		pasta = dummy.Parent,
@@ -65,6 +67,7 @@ function MutationService.NovaSala(area, nome)
 end
 
 local function restaurar(sala)
+	Aranha.Remover(sala)
 	if sala.dummy then sala.dummy:Destroy() end
 	sala.dummy = sala.molde:Clone()
 	sala.dummy.Parent = sala.pasta
@@ -89,9 +92,18 @@ function MutationService.Aplicar(sala, ids)
 		table.insert(limpos, id)
 	end
 
+	if table.find(limpos, "soro_golias") then
+		if #limpos > 1 then return false, "O Soro Golias deve ser aplicado sozinho" end
+		restaurar(sala)
+		sala.dummy:Destroy() -- a aranha ocupa o lugar da cobaia
+		Aranha.Iniciar(sala)
+		sala.estado = { texto = "Soro injetado: Theraphosa mutante", detalhe = "Contenha a criatura!", ids = limpos }
+		return true
+	end
+
 	local res = Combinacao.Resolver(Config, limpos)
 	restaurar(sala) -- sempre parte do Dummy original
-	task.spawn(Efeitos.Aplicar, sala.dummy, res, sala.chao)
+	Efeitos.Aplicar(sala.dummy, res, sala.chao)
 	sala.estado = { texto = res.tipo .. ": " .. res.nome, detalhe = res.descricao, ids = limpos }
 	return true
 end
