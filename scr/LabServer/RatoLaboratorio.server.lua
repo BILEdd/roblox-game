@@ -173,6 +173,7 @@ if modelo3d and modelo3d:IsA("Model") then
         * CFrame.Angles(0, math.rad(rato:GetAttribute("GiroY") or 0), 0)
 end
 rato.Parent = laboratorio
+local mexerPatas = modelo3d and require(script.Parent.Patas)(rato)
 
 -- POSICAO: exatamente sobre a superficie do SpawnLocation.
 local alturaDoPiso = spawn.Position.Y + (spawn.Size.Y / 2)
@@ -232,6 +233,7 @@ conexao = RunService.Heartbeat:Connect(function(dt)
     anguloVisual += diferenca * math.min(1, dt * 7)
 
     rato:PivotTo(CFrame.new(posicao) * CFrame.Angles(0, anguloVisual, 0))
+    if mexerPatas then mexerPatas(os.clock()) end
 end)
 
 print("[RATO] Movimento ativado.")

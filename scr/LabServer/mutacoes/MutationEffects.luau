@@ -82,6 +82,14 @@ function MutationEffects.Aplicar(model, res, chao)
 		}):Play()
 	end
 
+	for _, p in partes do
+		for _, dedo in p:GetChildren() do
+			if dedo.Name == "Dedo" then
+				dedo.Color, dedo.Material, dedo.Transparency = cor1, res.materiais[1] or dedo.Material, res.transparencia
+			end
+		end
+	end
+
 	local tronco = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso") or raiz
 	local cabeca = model:FindFirstChild("Head") or tronco
 
@@ -217,6 +225,8 @@ function MutationEffects.Aplicar(model, res, chao)
 	end
 	if tem.orbitas then satelites(5, 3, 0.5, 0.5, cor2, 2) end
 	if tem.anel then satelites(18, 2.2, -0.5, 0.22, cor1, -1) end
+
+	require(script.Parent.Hibridos).Aplicar(model, res)
 
 	-- comportamentos: um único laço, que termina quando o Dummy é destruído
 	local faz = {}

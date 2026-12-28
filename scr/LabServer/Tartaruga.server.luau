@@ -132,6 +132,7 @@ if modelo3d and modelo3d:IsA("Model") then
 	ajuste = base:ToObjectSpace(visual:GetPivot())
 	visual.Parent = modelo
 end
+local mexerPatas
 
 local filtro = OverlapParams.new()
 filtro.FilterType = Enum.RaycastFilterType.Exclude
@@ -275,5 +276,9 @@ RunService.Heartbeat:Connect(function(dt)
 	table.insert(partes, corpo)
 	table.insert(cframes, raiz * CFrame.new(0, 1.7 + 1.5 * emPe, 0))
 	workspace:BulkMoveTo(partes, cframes, Enum.BulkMoveMode.FireCFrameChanged)
-	if visual then visual:PivotTo(tronco * ajuste) end
+	if visual then
+		visual:PivotTo(tronco * ajuste)
+		mexerPatas = mexerPatas or require(script.Parent.Patas)(visual)
+		if andando then mexerPatas(relogio) end
+	end
 end)

@@ -8,6 +8,7 @@ local Config = require(configModule)
 
 local Combinacao = require(script.Parent.CombinationService)
 local Efeitos = require(script.Parent.MutationEffects)
+local Hibridos = require(script.Parent.Hibridos)
 local Aranha = require(script.Parent.AranhaService)
 local Animacoes = require(script.Parent.DummyAnimations)
 local Balao = require(script.Parent.Parent.Balao)
@@ -180,6 +181,8 @@ function MutationService.NovaSala(area, nome)
 	local cf, tamanho = dummy:GetBoundingBox()
 	local pivo = dummy:GetPivot()
 	local pe = Vector3.new(pivo.X, cf.Y - tamanho.Y / 2, pivo.Z)
+
+	Hibridos.Dedos(dummy)
 
 	local sala = {
 		animacao = "Parado",
