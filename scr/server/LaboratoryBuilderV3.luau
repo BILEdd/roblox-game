@@ -240,7 +240,7 @@ function Builder.Build()
 	end
 
 	-- Desloca todos os descendentes para a posição do Spawn sem quebrar as referências.
-	lab:PivotTo(CFrame.new(origin))
+	lab:PivotTo(lab:GetPivot() + origin)
 	-- iluminação global do laboratório
 	local Lighting=game:GetService("Lighting")
 	Lighting.Brightness=2
