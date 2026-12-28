@@ -209,7 +209,7 @@ local function addRoomFurniture(room, number, z)
 		end
 	end
 
-	local warning = part(room, "Identificacao", Vector3.new(0.18, 2.0, 4.8), CFrame.new(-1.18, 15.8, z + 20), C.dark, M.Metal)
+	local warning = part(room, "Identificacao", Vector3.new(0.18, 2.0, 4.8), CFrame.new(-1.18, 15.8, z + 8), C.dark, M.Metal)
 	sign(room, warning, Enum.NormalId.Right, "SALA 0" .. number, "AREA DE EXPERIMENTOS")
 end
 
@@ -237,8 +237,6 @@ local function makeContainment(containmentFolder, doors, number, z)
 
 	-- Cabecalho acima da porta; a passagem de 5.8 x 10 studs fica completamente livre.
 	box(area, "VergaAcesso", x1, x2, 10, 20, z + 17.1, z + 22.9, C.wall, M.Metal)
-	part(area, "ColunaAcesso", Vector3.new(0.5, 10, 0.35), CFrame.new(-37.25, 5, z + 17.1), C.metalLight, M.Metal)
-	part(area, "ColunaAcesso", Vector3.new(0.5, 10, 0.35), CFrame.new(-37.25, 5, z + 22.9), C.metalLight, M.Metal)
 
 	-- Referencia invisivel usada pelo controlador para alinhar o painel externo.
 	local vidro = part(area, "Vidro", Vector3.new(0.08, 8.8, 0.08), CFrame.new(-37.25, 9.4, z + 20), C.glass, M.Glass, 1)
