@@ -1,93 +1,185 @@
--- ModuleScript: estado de cada sala (Dummy, aplicar e limpar)
+-- Serviço de estado das salas: criação da cobaia, animação e mutações.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Config = require(ReplicatedStorage:WaitForChild("MutationConfig"))
+
+local configModule = ReplicatedStorage:WaitForChild("MutationConfig", 20)
+assert(configModule, "[MutationService] MutationConfig não foi mapeado em ReplicatedStorage")
+local Config = require(configModule)
+
 local Combinacao = require(script.Parent.CombinationService)
 local Efeitos = require(script.Parent.MutationEffects)
 local Aranha = require(script.Parent.AranhaService)
-
 local Animacoes = require(script.Parent.DummyAnimations)
 local Balao = require(script.Parent.Parent.Balao)
 
 local MutationService = {}
 
 local function tocar(sala)
-	local humanoide = sala.dummy and sala.dummy.Parent and sala.dummy:FindFirstChildOfClass("Humanoid")
-	if not humanoide then return false end
-	local animator = humanoide:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoide)
-	for _, faixa in animator:GetPlayingAnimationTracks() do faixa:Stop(0.2) end
-	for _, a in Animacoes do
-		if a.nome == sala.animacao then
+	local dummy = sala.dummy
+	local humanoide = dummy and dummy.Parent and dummy:FindFirstChildOfClass("Humanoid")
+	if not humanoide then
+		warn("[MutationService] A cobaia não possui Humanoid.")
+		return false
+	end
+
+	local animator = humanoide:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = humanoide
+	end
+
+	for _, faixa in ipairs(animator:GetPlayingAnimationTracks()) do
+		pcall(function() faixa:Stop(0.15) end)
+	end
+
+	for _, animacao in ipairs(Animacoes) do
+		if animacao.nome == sala.animacao then
 			local anim = Instance.new("Animation")
-			anim.AnimationId = "rbxassetid://" .. a.id
-			local faixa = animator:LoadAnimation(anim)
-			faixa.Looped = a.loop
+			anim.AnimationId = "rbxassetid://" .. tostring(animacao.id)
+
+			local ok, faixa = pcall(function()
+				return animator:LoadAnimation(anim)
+			end)
+			if not ok or not faixa then
+				warn("[MutationService] Não foi possível carregar animação " .. animacao.nome .. ": " .. tostring(faixa))
+				return false
+			end
+
+			faixa.Looped = animacao.loop
 			faixa.Priority = Enum.AnimationPriority.Action
 			faixa:Play(0.2)
 			return true
 		end
 	end
+
 	return false
 end
 
 function MutationService.Animar(sala, nome)
 	sala.animacao = nome
-	if not tocar(sala) then return false, "Não há cobaia para animar" end
-	Balao.Aleatorio(sala.dummy:FindFirstChild("Head"), "dummy")
+	if not tocar(sala) then
+		return false, "Não foi possível reproduzir essa animação"
+	end
+
+	local cabeca = sala.dummy and sala.dummy:FindFirstChild("Head")
+	if cabeca then
+		pcall(Balao.Aleatorio, cabeca, "dummy")
+	end
 	return true
 end
 
-local function dentro(area, ponto)
-	local cf, tam = area:GetBoundingBox()
-	local l = cf:PointToObjectSpace(ponto)
-	return math.abs(l.X) <= tam.X / 2 and math.abs(l.Y) <= tam.Y / 2 and math.abs(l.Z) <= tam.Z / 2
-end
-
 local function procurarDummy(area)
-	for _, d in workspace:GetDescendants() do
-		if d:IsA("Humanoid") then
-			local m = d.Parent
-			if m:IsA("Model") and m:FindFirstChild("HumanoidRootPart")
-				and not Players:GetPlayerFromCharacter(m) and dentro(area, m:GetPivot().Position) then
-				return m
-			end
+	for _, modelo in ipairs(area:GetChildren()) do
+		if modelo:IsA("Model")
+			and modelo:FindFirstChildOfClass("Humanoid")
+			and modelo:FindFirstChild("HumanoidRootPart") then
+			return modelo
 		end
 	end
 	return nil
 end
 
--- area: modelo da sala de contenção
+local function criarDummy(area, nome, centro)
+	local descricao = Instance.new("HumanoidDescription")
+	local pele = Color3.fromRGB(224, 172, 135)
+	local roupa = Color3.fromRGB(215, 228, 245)
+
+	descricao.HeadColor = pele
+	descricao.LeftArmColor = pele
+	descricao.RightArmColor = pele
+	descricao.TorsoColor = roupa
+	descricao.LeftLegColor = Color3.fromRGB(70, 85, 120)
+	descricao.RightLegColor = Color3.fromRGB(70, 85, 120)
+
+	local ok, modelo = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(descricao, Enum.HumanoidRigType.R15)
+	end)
+	descricao:Destroy()
+
+	if not ok or not modelo then
+		error("CreateHumanoidModelFromDescription falhou: " .. tostring(modelo))
+	end
+
+	modelo.Name = "Dummy"
+	modelo.Parent = area
+	modelo.Archivable = true
+	modelo:SetAttribute("Cobaia", true)
+	modelo:SetAttribute("Identificacao", nome)
+
+	local humanoide = modelo:FindFirstChildOfClass("Humanoid")
+	local raiz = modelo:FindFirstChild("HumanoidRootPart")
+	if not humanoide or not raiz then
+		modelo:Destroy()
+		error("O rig R15 criado não contém Humanoid e HumanoidRootPart.")
+	end
+
+	humanoide.DisplayName = nome
+	humanoide.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoide.BreakJointsOnDeath = false
+	humanoide.AutoRotate = false
+	humanoide.WalkSpeed = 0
+	humanoide.JumpPower = 0
+
+	for _, objeto in ipairs(modelo:GetDescendants()) do
+		if objeto:IsA("BasePart") then
+			objeto.CanCollide = false
+			objeto.CanTouch = false
+		end
+	end
+
+	raiz.Anchored = true
+	raiz.Transparency = 1
+
+	modelo:PivotTo(CFrame.lookAt(centro, centro + Vector3.xAxis))
+	Efeitos.Apoiar(modelo, CFrame.lookAt(centro, centro + Vector3.xAxis))
+	return modelo
+end
+
+-- area: Model da sala de contenção.
 function MutationService.NovaSala(area, nome)
 	local plataforma = area:FindFirstChild("Plataforma")
-	local centro = plataforma and plataforma.Position + Vector3.new(3, plataforma.Size.Y / 2, 0)
-	if not centro then
-		local cf, tam = area:GetBoundingBox()
-		centro = cf.Position - Vector3.new(0, tam.Y / 2 - 0.5, 0)
+	local centro
+
+	if plataforma and plataforma:IsA("BasePart") then
+		centro = plataforma.Position + Vector3.new(3, plataforma.Size.Y / 2, 0)
+	else
+		local cf, tamanho = area:GetBoundingBox()
+		centro = Vector3.new(cf.Position.X, cf.Position.Y - tamanho.Y / 2 + 0.5, cf.Position.Z)
+		warn("[MutationService] " .. area.Name .. " não possui Plataforma; usando centro da sala.")
 	end
 
 	local dummy = procurarDummy(area)
 	if not dummy then
-		-- sem cores definidas o rig nasce todo preto
-		local visual = Instance.new("HumanoidDescription")
-		local pele, roupa = Color3.fromRGB(224, 172, 135), Color3.fromRGB(215, 228, 245)
-		visual.HeadColor, visual.LeftArmColor, visual.RightArmColor = pele, pele, pele
-		visual.TorsoColor = roupa
-		visual.LeftLegColor = Color3.fromRGB(70, 85, 120)
-		visual.RightLegColor = visual.LeftLegColor
-		dummy = Players:CreateHumanoidModelFromDescription(visual, Enum.HumanoidRigType.R15)
+		dummy = criarDummy(area, nome, centro)
+	else
 		dummy.Name = "Dummy"
-		dummy.Parent = area
+		dummy:SetAttribute("Cobaia", true)
+		dummy:SetAttribute("Identificacao", nome)
 		Efeitos.Apoiar(dummy, CFrame.lookAt(centro, centro + Vector3.xAxis))
 	end
 
-	dummy.Archivable = true
-	dummy.HumanoidRootPart.Anchored = true
+	local raiz = dummy:FindFirstChild("HumanoidRootPart")
 	local humanoide = dummy:FindFirstChildOfClass("Humanoid")
-	humanoide.BreakJointsOnDeath = false
+	assert(raiz and humanoide, "Cobaia sem HumanoidRootPart ou Humanoid")
 
-	local cf, tam = dummy:GetBoundingBox()
+	for _, objeto in ipairs(dummy:GetDescendants()) do
+		if objeto:IsA("BasePart") then
+			objeto.CanCollide = false
+			objeto.CanTouch = false
+		end
+	end
+
+	dummy.Archivable = true
+	raiz.Anchored = true
+	raiz.Transparency = 1
+	humanoide.BreakJointsOnDeath = false
+	humanoide.AutoRotate = false
+	humanoide.WalkSpeed = 0
+	humanoide.JumpPower = 0
+
+	local cf, tamanho = dummy:GetBoundingBox()
 	local pivo = dummy:GetPivot()
-	local pe = Vector3.new(pivo.X, cf.Y - tam.Y / 2, pivo.Z)
+	local pe = Vector3.new(pivo.X, cf.Y - tamanho.Y / 2, pivo.Z)
 
 	local sala = {
 		animacao = "Parado",
@@ -98,23 +190,32 @@ function MutationService.NovaSala(area, nome)
 		pasta = dummy.Parent,
 		chao = pivo.Rotation + pe,
 		ocupada = false,
-		estado = { texto = "Cobaia estável", ids = {} },
+		estado = { texto = "Cobaia estável", detalhe = "Sistema de contenção ativo", ids = {} },
 	}
+
 	tocar(sala)
 	return sala
 end
 
 local function restaurar(sala)
 	Aranha.Remover(sala)
-	if sala.dummy then sala.dummy:Destroy() end
+
+	if sala.dummy and sala.dummy.Parent then
+		sala.dummy:Destroy()
+	end
+
 	sala.dummy = sala.molde:Clone()
+	sala.dummy.Name = "Dummy"
 	sala.dummy.Parent = sala.pasta
+
+	local raiz = sala.dummy:FindFirstChild("HumanoidRootPart")
+	if raiz then raiz.Anchored = true end
 	tocar(sala)
 end
 
 function MutationService.Limpar(sala)
 	restaurar(sala)
-	sala.estado = { texto = "Cobaia restaurada", ids = {} }
+	sala.estado = { texto = "Cobaia restaurada", detalhe = "Estado original recuperado", ids = {} }
 	return true
 end
 
@@ -122,6 +223,7 @@ function MutationService.Aplicar(sala, ids)
 	if type(ids) ~= "table" or #ids < 1 or #ids > Config.MaxSelecao then
 		return false, "Selecione de 1 a " .. Config.MaxSelecao .. " modificações"
 	end
+
 	local limpos = {}
 	for i = 1, #ids do
 		local id = ids[i]
@@ -132,18 +234,31 @@ function MutationService.Aplicar(sala, ids)
 	end
 
 	if table.find(limpos, "soro_golias") then
-		if #limpos > 1 then return false, "O Soro Golias deve ser aplicado sozinho" end
+		if #limpos > 1 then
+			return false, "O Soro Golias deve ser aplicado sozinho"
+		end
+
 		restaurar(sala)
-		sala.dummy:Destroy() -- a aranha ocupa o lugar da cobaia
+		if sala.dummy and sala.dummy.Parent then
+			sala.dummy:Destroy()
+		end
 		Aranha.Iniciar(sala)
-		sala.estado = { texto = "Soro injetado: Theraphosa mutante", detalhe = "Contenha a criatura!", ids = limpos }
+		sala.estado = {
+			texto = "Soro injetado: Theraphosa mutante",
+			detalhe = "A criatura está ativa na câmara de contenção.",
+			ids = limpos,
+		}
 		return true
 	end
 
-	local res = Combinacao.Resolver(Config, limpos)
-	restaurar(sala) -- sempre parte do Dummy original
-	Efeitos.Aplicar(sala.dummy, res, sala.chao)
-	sala.estado = { texto = res.tipo .. ": " .. res.nome, detalhe = res.descricao, ids = limpos }
+	local resultado = Combinacao.Resolver(Config, limpos)
+	restaurar(sala)
+	Efeitos.Aplicar(sala.dummy, resultado, sala.chao)
+	sala.estado = {
+		texto = resultado.tipo .. ": " .. resultado.nome,
+		detalhe = resultado.descricao,
+		ids = limpos,
+	}
 	return true
 end
 
