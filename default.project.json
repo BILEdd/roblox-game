@@ -1,21 +1,27 @@
 {
-"name": "roblox-game",
-"tree": {
-"$className": "DataModel",
-"ServerScriptService": {
-  "$className": "ServerScriptService",
-  "LabServer": {
-    "$path": "scr/server"
-  }
-},
-"StarterPlayer": {
-  "$className": "StarterPlayer",
-  "StarterPlayerScripts": {
-    "$className": "StarterPlayerScripts",
-    "LabClient": {
-      "$path": "scr/client"
+  "name": "roblox-game",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "MutationConfig": {
+        "$path": "scr/modules/MutationConfig.luau"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "LabServer": {
+        "$path": "scr/server"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "LabClient": {
+          "$path": "scr/client"
+        }
+      }
     }
   }
-}
-}
 }
