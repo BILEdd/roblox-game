@@ -11,7 +11,7 @@
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "LabServer": {
-        "$path": "scr/server"
+        "$path": "scr/LabServer"
       }
     },
     "StarterPlayer": {
