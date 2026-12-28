@@ -120,7 +120,7 @@ O modelo físico de `Workspace.Laboratory` não é arquivo independente no GitHu
    `require(game.ServerScriptService.LabServer.LaboratoryBuilderV3).Build()`
 6. Salvar o place no Studio após a construção.
 7. Testar Play e conferir Output, portas, prompts, cobaias e painel de experimentos.
-8. Fazer commit das alterações locais e push para `main) seguindo a convenção do repositório.
+8. Fazer commit das alterações locais e push para `main` seguindo a convenção do repositório.
 
 **Atenção:** `Builder.Build()` remove o `Workspace.Laboratory` existente e cria outro. Só executar quando realmente desejar reconstruir o laboratório. Não executar repetidamente durante testes sem necessidade.
 
