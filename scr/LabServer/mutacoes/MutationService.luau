@@ -15,6 +15,18 @@ local Balao = require(script.Parent.Parent.Balao)
 
 local MutationService = {}
 
+local CollectionService = game:GetService("CollectionService")
+
+-- animações feitas nas juntas (desenhadas pelo DummyVivo no cliente)
+local POSES = { Rugido = true, Zumbi = true, ["Robô"] = true, ["Vitória"] = true,
+	Polichinelo = true, Luta = true, Desmaio = true, Flutuar = true }
+
+local function posar(dummy, nome)
+	CollectionService:AddTag(dummy, "Cobaia")
+	dummy:SetAttribute("PoseInicio", workspace:GetServerTimeNow())
+	dummy:SetAttribute("Pose", nome)
+end
+
 local function tocar(sala)
 	local dummy = sala.dummy
 	local humanoide = dummy and dummy.Parent and dummy:FindFirstChildOfClass("Humanoid")
@@ -32,6 +44,9 @@ local function tocar(sala)
 	for _, faixa in ipairs(animator:GetPlayingAnimationTracks()) do
 		pcall(function() faixa:Stop(0.15) end)
 	end
+
+	posar(dummy, POSES[sala.animacao] and sala.animacao or "")
+	if POSES[sala.animacao] then return true end
 
 	for _, animacao in ipairs(Animacoes) do
 		if animacao.nome == sala.animacao then
@@ -256,7 +271,32 @@ function MutationService.Aplicar(sala, ids)
 
 	local resultado = Combinacao.Resolver(Config, limpos)
 	restaurar(sala)
-	Efeitos.Aplicar(sala.dummy, resultado, sala.chao)
+
+	local function colorir(dummy)
+		local cor1 = resultado.cores[1] or Color3.fromRGB(80, 200, 255)
+		dummy:SetAttribute("Cor1", cor1)
+		dummy:SetAttribute("Cor2", resultado.cores[2] or cor1:Lerp(Color3.new(1, 1, 1), 0.5))
+	end
+
+	-- 1. carga: a cobaia levita, gira e se contorce
+	colorir(sala.dummy)
+	posar(sala.dummy, "Transformando")
+	sala.dummy:SetAttribute("FxCarga", workspace:GetServerTimeNow())
+	task.wait(2.2)
+
+	-- 2. explosão de luz e nova forma
+	colorir(sala.dummy)
+	sala.dummy:SetAttribute("FxRevelar", workspace:GetServerTimeNow())
+	posar(sala.dummy, "Rugido")
+	local transformado = sala.dummy
+	Efeitos.Aplicar(transformado, resultado, sala.chao)
+
+	-- 3. depois do rugido volta para a animação escolhida
+	task.delay(2, function()
+		if sala.dummy == transformado and transformado.Parent and transformado:GetAttribute("Pose") == "Rugido" then
+			tocar(sala)
+		end
+	end)
 	sala.estado = {
 		texto = resultado.tipo .. ": " .. resultado.nome,
 		detalhe = resultado.descricao,

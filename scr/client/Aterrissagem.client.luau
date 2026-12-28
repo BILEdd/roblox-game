@@ -17,7 +17,7 @@ local function ligar(personagem)
 		humanoide.CameraOffset = Vector3.new(0, -0.6 * f, 0)
 		if f == 0 then return end
 		for _, m in personagem:GetDescendants() do
-			if m:IsA("Motor6D") then
+			if m:IsA("Motor6D") or m:IsA("AnimationConstraint") then
 				local n = m.Name
 				local angulo = n:find("Knee") and -50 or n:find("Hip") and 30 or n == "Waist" and -12
 				if angulo then m.Transform *= CFrame.Angles(math.rad(angulo * f), 0, 0) end

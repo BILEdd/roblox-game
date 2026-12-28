@@ -30,7 +30,7 @@ end
 local gui = novo("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"),
 	{ Name = "ExperimentoUI", ResetOnSpawn = false, Enabled = false, DisplayOrder = 5 })
 local janela = canto(novo("Frame", gui, { AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(700, 486), BackgroundColor3 = FUNDO }))
+	Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(700, 532), BackgroundColor3 = FUNDO }))
 novo("UIStroke", janela, { Color = AZUL, Thickness = 2 })
 local escala = novo("UIScale", janela, {})
 
@@ -109,6 +109,12 @@ for i, nome in { "Parado", "Andar", "Correr", "Pular", "Cair", "Acenar", "Aponta
 	b.Activated:Connect(function() enviar("Animar", nome) end)
 end
 
+for i, nome in { "Zumbi", "Robô", "Vitória", "Polichinelo", "Luta", "Desmaio", "Flutuar", "Rugido" } do
+	local b = botao(janela, 16 + (i - 1) * 84, 480, 80, 40, nome, Color3.fromRGB(55, 45, 90))
+	b.TextSize = 12
+	b.Activated:Connect(function() enviar("Animar", nome) end)
+end
+
 aplicar.Activated:Connect(function() enviar("Aplicar") end)
 remover.Activated:Connect(function() enviar("Limpar") end)
 fechar.Activated:Connect(function() gui.Enabled = false end)
@@ -120,7 +126,7 @@ abrir.OnClientEvent:Connect(function(sala, nome, e)
 	mostrar(e)
 	atualizar()
 	local tela = workspace.CurrentCamera.ViewportSize
-	local alvo = math.min(1, (tela.X - 20) / 700, (tela.Y - 80) / 486)
+	local alvo = math.min(1, (tela.X - 20) / 700, (tela.Y - 80) / 532)
 	gui.Enabled = true
 	escala.Scale = alvo * 0.85
 	TweenService:Create(escala, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = alvo }):Play()
