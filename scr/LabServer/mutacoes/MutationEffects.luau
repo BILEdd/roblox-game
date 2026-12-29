@@ -113,6 +113,9 @@ function MutationEffects.Aplicar(model, res, chao)
 
 	local tem = {}
 	for _, nome in res.extras do tem[nome] = true end
+	-- com os modelos do Blender, os enfeites antigos de blocos não são usados
+	local comModelos = require(script.Parent.Modelos).Aplicar(model, res.ids)
+	if comModelos then tem = { contorno = tem.contorno, fusao = tem.fusao } end
 	local arcos, orbitas = {}, {}
 
 	if tem.contorno then
@@ -226,8 +229,8 @@ function MutationEffects.Aplicar(model, res, chao)
 	if tem.orbitas then satelites(5, 3, 0.5, 0.5, cor2, 2) end
 	if tem.anel then satelites(18, 2.2, -0.5, 0.22, cor1, -1) end
 
-	require(script.Parent.Hibridos).Aplicar(model, res)
-	model:SetAttribute("PxCor", cor2) -- partículas quadradas, por cima das normais
+	if not comModelos then require(script.Parent.Hibridos).Aplicar(model, res) end
+	
 
 	-- comportamentos: um único laço, que termina quando o Dummy é destruído
 	local faz = {}

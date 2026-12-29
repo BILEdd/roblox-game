@@ -133,35 +133,7 @@ for i = 1, 3 do
 	salas[numero] = dados
 	require(script.Parent:WaitForChild("Vida")).Iniciar(numero, dados, Servico, lab)
 
-	-- Reutiliza o prompt criado pelo construtor e elimina qualquer duplicata.
-	local prompt = mesa:FindFirstChild("ExperimentoPrompt")
-	if prompt and not prompt:IsA("ProximityPrompt") then
-		prompt:Destroy()
-		prompt = nil
-	end
-	if not prompt then
-		prompt = Instance.new("ProximityPrompt")
-		prompt.Name = "ExperimentoPrompt"
-		prompt.Parent = mesa
-	end
-	for _, filho in ipairs(mesa:GetChildren()) do
-		if filho:IsA("ProximityPrompt") and filho ~= prompt then
-			filho:Destroy()
-		end
-	end
-
-	prompt.ActionText = "Abrir painel"
-	prompt.ObjectText = "Experimentos 0" .. numero
-	prompt.KeyboardKeyCode = Enum.KeyCode.E
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 12
-	prompt.RequiresLineOfSight = false
-	prompt.Enabled = true
-
-	prompt.Triggered:Connect(function(player)
-		abrir:FireClient(player, numero, dados.nome, dados.estado)
-		print("[LaboratoryController] Painel 0" .. numero .. " aberto por " .. player.Name)
-	end)
+	require(script.Parent.Parent.PainelFisico).Montar(numero, dados, Servico, lab)
 
 	print("[LaboratoryController] Sala 0" .. numero .. " pronta | Dummy: " .. dados.dummy.Name .. " | Painel: OK")
 end

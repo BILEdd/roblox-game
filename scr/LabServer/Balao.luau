@@ -11,13 +11,13 @@ Balao.Falas = {
 	dummy = { "Isso faz parte do teste?", "Me sinto... diferente.", "Pode continuar.", "Alguém anotou isso?" },
 	rato = { "Squik!", "Cadê o queijo?", "Guabiru na área!" },
 	tartaruga = { "BOMBOCLAT" },
-	medo = { "Não, a agulha não!", "Por favor, para!", "O que é isso?!", "Eu quero sair daqui!" },
-	fuga = { "Fica longe!", "Não chega perto!", "Socorro!" },
-	transformado = { "O que fizeram comigo?!", "Minhas mãos...", "AAAAH!", "Me tira daqui!" },
+	medo = { "A agulha não. Por favor.", "Da última vez doeu muito.", "Eu não consinto!" },
+	fuga = { "Fica aí. Não chega perto.", "Por favor, não." },
+	transformado = { "O que está acontecendo comigo?", "Minhas mãos não são minhas.", "Tira isso de mim!" },
 }
 
 function Balao.Falar(parte, texto, cor, segundos)
-	if true then return end -- balões desligados
+	if not (parte and parte.Parent and parte.Parent:FindFirstChildOfClass("Humanoid")) then return end
 	if parte and parte.Parent then
 		remoto:FireAllClients(parte, texto, cor, segundos or 2.5)
 	end

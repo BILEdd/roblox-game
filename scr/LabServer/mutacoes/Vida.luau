@@ -3,6 +3,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Balao = require(script.Parent.Parent.Balao)
 
+local Mente = require(script.Parent.Mente)
+
 local Vida = {}
 local salas = {}
 local V = Vector3.new
@@ -116,7 +118,7 @@ local function pensar(sala, dt)
 	if not d or not d.Parent then return end
 	prompt(sala)
 	-- durante experimentos, ou com uma animação escolhida no painel, não interfere
-	if sala.ocupada or sala.animacao ~= "Parado" or os.clock() < (sala.livreEm or 0) then return end
+	if sala.ocupada or sala.animacao ~= "Parado" or os.clock() < (math.max(sala.livreEm or 0, sala.sedadoAte or 0)) then return end
 
 	local agora = os.clock()
 	local pos = (d:GetAttribute("Base") or d:GetPivot()).Position
@@ -142,20 +144,28 @@ local function pensar(sala, dt)
 		else
 			posar(d, "Correndo")
 		end
-	elseif dentro then
-		posar(d, "Medo")
-		mover(sala, nil, jogador.Position, 0, dt)
-	elseif agora < (sala.pausaAte or 0) then
-		if jogador and dist < 30 then mover(sala, nil, jogador.Position, 0, dt) end
+	elseif agora < (sala.maniaAte or 0) then -- terminando a mania atual
+		return
+	elseif sala.mania and sala.destino then -- indo até o vidro
+		posar(d, "Andando")
+		if mover(sala, sala.destino, nil, 7, dt) < 0.3 then
+			mover(sala, nil, sala.destino + V(5, 0, 0), 0, 1)
+			sala.destino = nil
+		end
+	elseif sala.mania then
+		posar(d, sala.mania[1])
+		Mente.Executar(sala, sala.mania)
+		sala.maniaAte, sala.mania = agora + sala.mania[2], nil
 	elseif sala.destino then
 		posar(d, "Andando")
-		if mover(sala, sala.destino, nil, 3.5, dt) < 0.3 then
-			sala.destino, sala.pausaAte = nil, agora + math.random(2, 5)
-			local parado = { "Olhando", "Respirando", "Alongar", "Pensando", #sala.estado.ids > 0 and "Examinar" or "Olhando" }
-			posar(d, parado[math.random(#parado)])
-		end
+		if mover(sala, sala.destino, nil, 3.5, dt) < 0.3 then sala.destino = nil end
 	else
-		sala.destino = pontoAleatorio(sala)
+		sala.mania = Mente.Escolher(sala)
+		if sala.mania.vidro then
+			sala.destino = V(sala.centro.X + 9, pos.Y, sala.centro.Z + math.random(-5, 5))
+		elseif math.random() < 0.3 then
+			sala.destino = pontoAleatorio(sala)
+		end
 	end
 end
 

@@ -283,6 +283,22 @@ local function choque(centro)
 	end)
 end
 
+-- animações feitas no Blender substituem as antigas de mesmo nome
+for nome, clip in require(script.Parent:WaitForChild("Clips")) do
+	POSES[nome] = function(t, s)
+		local f = (clip.loop and t % clip.dur or math.min(t, clip.dur)) * 20
+		local i = math.floor(f)
+		local saida = {}
+		for junta, q in clip.juntas do
+			local a = q[math.min(i + 1, #q)]
+			local b = q[math.min(i + 2, #q)]
+			local function cf(k) return CFrame.new(k[4] * s, k[5] * s, k[6] * s) * A(k[1], k[2], k[3]) end
+			saida[junta] = cf(a):Lerp(cf(b), f - i)
+		end
+		return saida
+	end
+end
+
 local function bola(pos, tam, cor, forma)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -358,7 +374,8 @@ RunService.Stepped:Connect(function()
 		local estado = vistos[dummy] or {}
 		vistos[dummy] = estado
 
-		for nome, efeito in { FxCarga = carga, FxRevelar = revelar, FxParasita = choque } do
+		for nome, efeito in { FxCarga = carga, FxRevelar = revelar, FxParasita = choque,
+			FxTremor = function(centro) if (workspace.CurrentCamera.CFrame.Position - centro).Magnitude < 45 then tremor = 0.6 end end } do
 			local quando = dummy:GetAttribute(nome)
 			if quando and estado[nome] ~= quando then
 				estado[nome] = quando
@@ -395,7 +412,7 @@ RunService.Stepped:Connect(function()
 				local alvo = m.Transform
 				if juntas then
 					alvo = juntas[m.Name] or CFrame.identity
-					if nome ~= "Desmaio" then -- respiração discreta por cima de qualquer pose
+					if nome ~= "Desmaio" and nome ~= "Dormir" then -- respiração discreta por cima de qualquer pose
 						if m.Name == "Waist" then alvo *= A(folego * 1.2) end
 						if m.Name == "Neck" then alvo *= A(-folego * 0.8) end
 					end
