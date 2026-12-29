@@ -91,7 +91,7 @@ local function sign(parent, facePart, face, headingText, subtitleText)
 	heading.BackgroundTransparency = 1
 	heading.Position = UDim2.fromScale(0.06, 0.10)
 	heading.Size = UDim2.fromScale(0.88, 0.48)
-	heading.Font = Enum.Font.GothamBold
+	heading.Font = Enum.Font.Arcade
 	heading.Text = headingText
 	heading.TextColor3 = C.cyan
 	heading.TextScaled = true
@@ -101,7 +101,7 @@ local function sign(parent, facePart, face, headingText, subtitleText)
 	subtitle.BackgroundTransparency = 1
 	subtitle.Position = UDim2.fromScale(0.06, 0.60)
 	subtitle.Size = UDim2.fromScale(0.88, 0.25)
-	subtitle.Font = Enum.Font.GothamMedium
+	subtitle.Font = Enum.Font.Arcade
 	subtitle.Text = subtitleText
 	subtitle.TextColor3 = C.white
 	subtitle.TextScaled = true
@@ -235,6 +235,9 @@ local function makeContainment(containmentFolder, doors, number, z)
 		pane.CanCollide = true
 	end
 
+	box(area, "ParedeLateral", x1, x2, 0, 20, z + 0.5, zA1, C.wall, M.Concrete)
+	box(area, "ParedeLateral", x1, x2, 0, 20, zB2, z + 39.5, C.wall, M.Concrete)
+
 	-- Cabecalho acima da porta; a passagem de 5.8 x 10 studs fica completamente livre.
 	box(area, "VergaAcesso", x1, x2, 10, 20, z + 17.1, z + 22.9, C.wall, M.Metal)
 
@@ -248,14 +251,9 @@ local function makeContainment(containmentFolder, doors, number, z)
 	addDoor(doors, "AcessoContencao" .. number, -37.25, z + 20, "Camara 0" .. number)
 
 	-- Plataforma e arco de contencao da cobaia.
-	local platform = part(area, "Plataforma", Vector3.new(9, 0.55, 10), CFrame.new(-49, 0.86, z + 20), C.metal, M.Metal)
-	part(area, "BaseCilindro", Vector3.new(4.8, 0.72, 4.8), CFrame.new(-49, 1.48, z + 20), C.blue, M.Metal)
-	part(area, "DiscoLuz", Vector3.new(5.8, 0.12, 5.8), CFrame.new(-49, 1.9, z + 20), C.cyan, M.Neon)
-	for _, x in ipairs({ -53, -45 }) do
-		part(area, "ColunaContencao", Vector3.new(0.38, 9, 0.38), CFrame.new(x, 5.4, z + 20), C.metalLight, M.Metal)
-		part(area, "LuzColuna", Vector3.new(0.12, 7.4, 0.12), CFrame.new(x, 5.5, z + 20), C.cyan, M.Neon)
-	end
-	box(area, "ArcoSuperior", -53, -45, 9.7, 10.1, z + 19.7, z + 20.3, C.cyan, M.Neon)
+	-- piso livre: a cobaia anda pela câmara
+	local platform = part(area, "Plataforma", Vector3.new(12, 0.08, 16), CFrame.new(-48, 0.74, z + 20), C.metal, M.DiamondPlate)
+	platform.CanCollide = false
 	light(area, "LuzContencao", Vector3.new(-49, 17.8, z + 20), Vector3.new(2.8, 0.2, 7), 25, 1.0, C.cyan)
 
 	-- Equipamentos laterais, sem invadir a area de circulacao ou a plataforma.
@@ -303,7 +301,7 @@ function Builder.Build()
 	local lab = model(workspace, "Laboratory")
 	lab:SetAttribute("Versao", 3)
 	lab:SetAttribute("ConstrutorOficial", "LaboratoryBuilderV3")
-	lab:SetAttribute("BuildRevision", 4)
+	lab:SetAttribute("BuildRevision", 5)
 
 	local structure = model(lab, "Structure")
 	local floor = model(structure, "Floor")
@@ -349,12 +347,18 @@ function Builder.Build()
 		box(room, "ParedeInicio", -37.5, -1, 0, 20, z, z + 0.5, C.wall, M.Concrete)
 
 		-- A divisoria com o corredor e interrompida para formar um vao real de porta.
-		box(room, "ParedeDivisoriaA", -1.5, -1, 0, 20, z, z + 16.8, C.wall, M.Concrete)
-		box(room, "ParedeDivisoriaB", -1.5, -1, 0, 20, z + 23.2, z + 40, C.wall, M.Concrete)
+		for _, t in { { 0, 3, 13, 16.8 }, { 23.2, 27, 37, 40 } } do -- início, janela de, janela até, fim
+			local a, b, c, d = z + t[1], z + t[2], z + t[3], z + t[4]
+			box(room, "ParedeDivisoria", -1.5, -1, 0, 20, a, b, C.wall, M.Concrete)
+			box(room, "ParedeDivisoria", -1.5, -1, 0, 20, c, d, C.wall, M.Concrete)
+			box(room, "ParedeDivisoria", -1.5, -1, 0, 3.5, b, c, C.wall, M.Concrete)
+			box(room, "ParedeDivisoria", -1.5, -1, 13, 20, b, c, C.wall, M.Concrete)
+			box(room, "VidroCorredor", -1.3, -1.2, 3.5, 13, b, c, C.glass, M.Glass, 0.7)
+			box(room, "Peitoril", -1.7, -0.8, 3.3, 3.6, b, c, C.metal, M.Metal)
+		end
 		box(room, "VergaPorta", -1.5, -1, 10, 20, z + 16.8, z + 23.2, C.wall, M.Metal)
 
 		-- Acabamento das paredes e trilhos no piso.
-		box(room, "PainelDecorativo", -2.2, -1.95, 3, 16, z + 4, z + 36, C.metal, M.Metal)
 		box(room, "FrisoCiano", -1.9, -1.75, 16.1, 16.25, z + 4, z + 36, C.cyan, M.Neon)
 		for x = -34, -6, 7 do
 			box(room, "JuntaPiso", x, x + 0.08, 0.70, 0.74, z + 2, z + 38, C.metalLight, M.Metal)
@@ -384,6 +388,8 @@ function Builder.Build()
 	end
 	light(main, "LuzSalaPrincipal", Vector3.new(-20, 18.2, 170), Vector3.new(7, 0.18, 10), 32, 0.9, C.cyan)
 
+	require(script.Parent:WaitForChild("LabDetalhes")).Montar(lab)
+
 	-- Move toda a construcao para perto do Spawn, preservando as referencias dos modelos.
 	lab:PivotTo(lab:GetPivot() + origin)
 
@@ -412,6 +418,8 @@ function Builder.Build()
 	bloom.Intensity = 0.22
 	bloom.Size = 24
 	bloom.Threshold = 1.1
+
+	require(script.Parent:WaitForChild("LabArsenal")).Build()
 
 	print("[LaboratoryBuilderV3] Reconstrucao concluida: 3 salas acessiveis, 3 camaras conectadas, paineis e portas preservados.")
 	return lab

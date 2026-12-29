@@ -209,6 +209,7 @@ function MutationService.NovaSala(area, nome)
 		chao = pivo.Rotation + pe,
 		ocupada = false,
 		estado = { texto = "Cobaia estável", detalhe = "Sistema de contenção ativo", ids = {} },
+		seringas = {},
 	}
 
 	tocar(sala)
@@ -219,6 +220,8 @@ local function restaurar(sala)
 	Aranha.Remover(sala)
 
 	if sala.dummy and sala.dummy.Parent then
+		local p = (sala.dummy:GetAttribute("Base") or sala.dummy:GetPivot()).Position
+		sala.chao = sala.chao.Rotation + Vector3.new(p.X, sala.chao.Position.Y, p.Z)
 		sala.dummy:Destroy()
 	end
 
@@ -228,12 +231,73 @@ local function restaurar(sala)
 
 	local raiz = sala.dummy:FindFirstChild("HumanoidRootPart")
 	if raiz then raiz.Anchored = true end
+	Efeitos.Apoiar(sala.dummy, sala.chao)
 	tocar(sala)
 end
 
 function MutationService.Limpar(sala)
 	restaurar(sala)
 	sala.estado = { texto = "Cobaia restaurada", detalhe = "Estado original recuperado", ids = {} }
+	return true
+end
+
+-- cria a seringa com a mistura escolhida; a aplicação acontece na cobaia
+function MutationService.Encher(sala, ids, player)
+	if type(ids) ~= "table" or #ids < 1 or #ids > Config.MaxSelecao then
+		return false, "Selecione de 1 a " .. Config.MaxSelecao .. " modificações"
+	end
+	local limpos = {}
+	for i = 1, #ids do
+		local id = ids[i]
+		if type(id) ~= "string" or not Config.PorId[id] or table.find(limpos, id) then
+			return false, "Seleção inválida"
+		end
+		table.insert(limpos, id)
+	end
+	if table.find(limpos, "soro_golias") and #limpos > 1 then
+		return false, "O Soro Golias deve ser aplicado sozinho"
+	end
+
+	local mochila = player:FindFirstChildOfClass("Backpack")
+	local personagem = player.Character
+	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	if not mochila or not humanoide then return false, "Personagem indisponível" end
+	for _, onde in { mochila, personagem } do
+		local antiga = onde:FindFirstChild("Seringa")
+		if antiga then antiga:Destroy() end
+	end
+
+	local tool = Instance.new("Tool")
+	tool.Name, tool.CanBeDropped, tool.ToolTip = "Seringa", false, "Chegue na cobaia e injete"
+	tool:SetAttribute("Sala", sala.nome)
+	local function peca(nome, tam, z, cor, material, transparencia)
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.Color, p.Material, p.Transparency = nome, tam, cor, material, transparencia or 0
+		p.CanCollide, p.Massless = false, true
+		return p
+	end
+	local cabo = peca("Handle", Vector3.new(0.45, 0.45, 1.6), 0, Color3.fromRGB(210, 235, 255), Enum.Material.Glass, 0.6)
+	cabo.Parent = tool
+	local mistura = Combinacao.Resolver(Config, limpos).cores[1] or Color3.fromRGB(120, 255, 90)
+	for _, d in {
+		{ "Liquido", Vector3.new(0.34, 0.34, 1.3), 0, mistura, Enum.Material.Neon },
+		{ "Agulha", Vector3.new(0.06, 0.06, 1.1), -1.35, Color3.fromRGB(200, 205, 215), Enum.Material.Metal },
+		{ "Bico", Vector3.new(0.55, 0.55, 0.15), -0.85, Color3.fromRGB(60, 66, 76), Enum.Material.Metal },
+		{ "Haste", Vector3.new(0.14, 0.14, 0.7), 1.1, Color3.fromRGB(150, 156, 168), Enum.Material.Metal },
+		{ "Embolo", Vector3.new(0.7, 0.7, 0.15), 1.5, Color3.fromRGB(40, 140, 255), Enum.Material.SmoothPlastic },
+	} do
+		local p = peca(d[1], d[2], d[3], d[4], d[5])
+		p.CFrame = cabo.CFrame * CFrame.new(0, 0, d[3])
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1, w.Parent = cabo, p, p
+		p.Parent = tool
+	end
+
+	sala.seringas = sala.seringas or {}
+	sala.seringas[tool] = limpos
+	tool.Destroying:Connect(function() task.defer(function() sala.seringas[tool] = nil end) end)
+	tool.Parent = mochila
+	humanoide:EquipTool(tool)
 	return true
 end
 
@@ -270,6 +334,7 @@ function MutationService.Aplicar(sala, ids)
 	end
 
 	local resultado = Combinacao.Resolver(Config, limpos)
+	resultado.ids = limpos
 	restaurar(sala)
 
 	local function colorir(dummy)

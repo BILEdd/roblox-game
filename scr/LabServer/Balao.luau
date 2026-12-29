@@ -11,6 +11,9 @@ Balao.Falas = {
 	dummy = { "Isso faz parte do teste?", "Me sinto... diferente.", "Pode continuar.", "Alguém anotou isso?" },
 	rato = { "Squik!", "Cadê o queijo?", "Guabiru na área!" },
 	tartaruga = { "BOMBOCLAT" },
+	medo = { "Não, a agulha não!", "Por favor, para!", "O que é isso?!", "Eu quero sair daqui!" },
+	fuga = { "Fica longe!", "Não chega perto!", "Socorro!" },
+	transformado = { "O que fizeram comigo?!", "Minhas mãos...", "AAAAH!", "Me tira daqui!" },
 }
 
 function Balao.Falar(parte, texto, cor, segundos)

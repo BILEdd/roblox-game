@@ -1,7 +1,7 @@
 -- Script de servidor: faz o jogador nascer dentro do laboratório
 local Players = game:GetService("Players")
 local piso = workspace:WaitForChild("Laboratory"):WaitForChild("Structure"):WaitForChild("Floor"):WaitForChild("Piso")
-local origem = piso.Position + Vector3.new(9, 0.2, -95)
+local origem = piso.Position + Vector3.new(piso.Size.X / 2 - (piso.Size.X > 60 and 19 or 18), 0.2, -95)
 
 local function levar(personagem)
 	personagem:WaitForChild("HumanoidRootPart")

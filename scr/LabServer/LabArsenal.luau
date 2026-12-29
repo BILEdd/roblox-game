@@ -11,8 +11,9 @@ local PEDRA = Color3.fromRGB(130, 130, 135)
 
 function LabArsenal.Build()
 	local lab = workspace:FindFirstChild("Laboratory")
-	assert(lab and lab:GetAttribute("Versao") == 2, "Rode o LabV2 antes")
-	local origem = lab.Structure.Floor.Piso.Position + Vector3.new(9, 0.2, -95)
+	assert(lab and lab:GetAttribute("Versao"), "Construa o laboratorio antes")
+	local piso = lab.Structure.Floor.Piso
+	local origem = piso.Position + Vector3.new(piso.Size.X / 2 - (piso.Size.X > 60 and 19 or 18), 0.2, -95)
 
 	for i = 1, 3 do
 		local sala = lab.TestRooms["TestRoom" .. i]
@@ -70,7 +71,7 @@ function LabArsenal.Build()
 		t.BackgroundTransparency = 1
 		t.Text = "Anti-Guabiru"
 		t.TextColor3 = PRETO
-		t.Font = Enum.Font.GothamBlack
+		t.Font = Enum.Font.Arcade
 		t.TextScaled = true
 		t.Parent = gui
 

@@ -15,8 +15,12 @@ local function configurar(porta)
 	local estaAberta = false
 	local ocupada = false
 
+	local som = Instance.new("Sound")
+	som.SoundId, som.Volume, som.Parent = "rbxasset://sounds/electronicpingshort.wav", 0.4, folha
+
 	local function alternar()
 		if ocupada then return end
+		som:Play()
 		ocupada = true
 		estaAberta = not estaAberta
 		luz.Color = estaAberta and VERDE or VERMELHO

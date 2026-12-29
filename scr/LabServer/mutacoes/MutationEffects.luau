@@ -227,16 +227,18 @@ function MutationEffects.Aplicar(model, res, chao)
 	if tem.anel then satelites(18, 2.2, -0.5, 0.22, cor1, -1) end
 
 	require(script.Parent.Hibridos).Aplicar(model, res)
+	model:SetAttribute("PxCor", cor2) -- partículas quadradas, por cima das normais
 
 	-- comportamentos: um único laço, que termina quando o Dummy é destruído
 	local faz = {}
 	for _, nome in res.acoes do faz[nome] = true end
 	task.spawn(function()
 		local base = model:GetPivot()
+		model:SetAttribute("Base", base) -- a Vida move a cobaia por este atributo
 		local t = 0
 		while model.Parent do
 			t += 0.05
-			local cf = base
+			local cf = model:GetAttribute("Base") or base
 			if faz.flutuar then cf += Vector3.new(0, 1 + math.sin(t * 2) * 0.4, 0) end
 			if faz.girar then cf *= CFrame.Angles(0, t, 0) end
 			if faz.tremer and t % 2 < 0.4 then

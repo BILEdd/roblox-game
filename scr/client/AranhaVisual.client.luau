@@ -14,7 +14,7 @@ local function peca(pasta, cor, material, forma)
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	if forma then
 		local m = Instance.new("SpecialMesh")
-		m.MeshType, m.Parent = forma, p
+		m.MeshType, m.Parent = Enum.MeshType.Brick, p
 	end
 	p.Parent = pasta
 	return p

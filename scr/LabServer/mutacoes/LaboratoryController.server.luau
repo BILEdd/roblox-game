@@ -65,7 +65,9 @@ pedido.OnServerInvoke = function(player, numero, acao, entrada)
 		return false, "Aguarde um instante"
 	end
 
-	local funcao = type(acao) == "string" and Servico[acao] or nil
+	-- o painel só enche a seringa: quem aplica é a injeção na cobaia
+	local permitidas = { Encher = true, Limpar = true, Animar = true }
+	local funcao = type(acao) == "string" and permitidas[acao] and Servico[acao] or nil
 	if type(funcao) ~= "function" then
 		return false, "Ação inválida"
 	end
@@ -78,7 +80,7 @@ pedido.OnServerInvoke = function(player, numero, acao, entrada)
 	ultimo[player] = os.clock()
 	dados.ocupada = true
 
-	local ok, sucesso, resposta = pcall(funcao, dados, entrada)
+	local ok, sucesso, resposta = pcall(funcao, dados, entrada, player)
 	dados.ocupada = false
 
 	if not ok then
@@ -89,6 +91,7 @@ pedido.OnServerInvoke = function(player, numero, acao, entrada)
 		return false, resposta or "Não foi possível concluir o experimento"
 	end
 
+	if acao ~= "Encher" then lab:SetAttribute("Estado" .. numero, dados.estado.texto) end
 	return true, dados.estado
 end
 
@@ -111,7 +114,7 @@ for i = 1, 3 do
 	-- Mantém o gabinete e a mesa alinhados na frente do vidro.
 	local vidro = area:FindFirstChild("Vidro")
 	local gabinete = painel:FindFirstChild("Gabinete")
-	if vidro and gabinete and gabinete:IsA("BasePart") then
+	if lab:GetAttribute("Versao") == 2 and vidro and gabinete and gabinete:IsA("BasePart") then
 		local destino = Vector3.new(vidro.Position.X + 1.7, gabinete.Position.Y, vidro.Position.Z)
 		local deslocamento = destino - gabinete.Position
 		if deslocamento.Magnitude > 0.05 then
@@ -128,6 +131,7 @@ for i = 1, 3 do
 	dados.mesa = mesa
 	dados.painel = painel
 	salas[numero] = dados
+	require(script.Parent:WaitForChild("Vida")).Iniciar(numero, dados, Servico, lab)
 
 	-- Reutiliza o prompt criado pelo construtor e elimina qualquer duplicata.
 	local prompt = mesa:FindFirstChild("ExperimentoPrompt")

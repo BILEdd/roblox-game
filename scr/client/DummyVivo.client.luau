@@ -105,11 +105,126 @@ POSES.Flutuar = function(t, s)
 	}
 end
 
+local function passos(t, ritmo, forca)
+	local p = sin(t * ritmo)
+	return {
+		Root = CFrame.new(0, abs(p) * 0.15 * forca, 0),
+		Waist = A(-8 * forca, p * 6), Neck = A(3, -p * 4),
+		LeftShoulder = A(-p * 35 * forca), RightShoulder = A(p * 35 * forca),
+		LeftElbow = A(15 + 35 * (forca - 0.5)), RightElbow = A(15 + 35 * (forca - 0.5)),
+		LeftHip = A(p * 32 * forca), RightHip = A(-p * 32 * forca),
+		LeftKnee = A(-math.max(0, math.cos(t * ritmo)) * 55 * forca),
+		RightKnee = A(-math.max(0, -math.cos(t * ritmo)) * 55 * forca),
+	}
+end
+
+POSES.Andando = function(t) return passos(t, 7, 0.8) end
+
+POSES.Correndo = function(t)
+	local j = passos(t, 12, 1.3)
+	j.Neck = A(5, sin(t * 3) * 55) -- olha para trás assustado
+	return j
+end
+
+POSES.Respirando = function(t)
+	local r = sin(t * 2)
+	return {
+		Waist = A(r * 2), Neck = A(-r * 1.5, sin(t * 0.6) * 12),
+		LeftShoulder = A(2, 0, -4 - r * 2), RightShoulder = A(2, 0, 4 + r * 2),
+		LeftElbow = A(8), RightElbow = A(8),
+	}
+end
+
+POSES.Olhando = function(t)
+	local o = sin(t * 1.6)
+	return {
+		Waist = A(0, o * 18), Neck = A(sin(t * 0.9) * 10, o * 50),
+		LeftElbow = A(10), RightElbow = A(70), RightShoulder = A(35),
+	}
+end
+
+POSES.Medo = function(t, s)
+	local tr = math.noise(t * 22, 0) * 8
+	local k = math.min(t * 3, 1)
+	return {
+		Root = CFrame.new(0, -0.7 * s * k, 0),
+		Waist = A(-28 * k + tr * 0.4), Neck = A(-10 * k + tr, sin(t * 2) * 15),
+		LeftShoulder = A(120 * k + tr, 0, 15), RightShoulder = A(120 * k - tr, 0, -15),
+		LeftElbow = A(95 * k), RightElbow = A(95 * k),
+		LeftHip = A(48 * k), RightHip = A(40 * k), LeftKnee = A(-78 * k + tr), RightKnee = A(-70 * k - tr),
+	}
+end
+
+POSES.Assustado = function(t, s)
+	local pulo = math.max(0, sin(math.min(t * 5, math.pi)))
+	local k = math.min(t * 6, 1)
+	local tr = math.noise(t * 25, 3) * 6
+	return {
+		Root = CFrame.new(0, pulo * 0.9 * s, 0.4 * k * s),
+		Waist = A(14 * k + tr), Neck = A(12 * k, tr),
+		LeftShoulder = A(65 * k, 0, -40 * k + tr), RightShoulder = A(65 * k, 0, 40 * k - tr),
+		LeftElbow = A(60 * k), RightElbow = A(60 * k),
+		LeftHip = A(-10 * k), RightHip = A(20 * k), RightKnee = A(-30 * k),
+	}
+end
+
+POSES.Examinar = function(t)
+	local v = sin(t * 2.2)
+	local tr = math.noise(t * 14, 6) * 6
+	return {
+		Waist = A(-6), Neck = A(-32, v * 25),
+		LeftShoulder = A(55 + v * 12 + tr, 0, 8), RightShoulder = A(55 - v * 12 - tr, 0, -8),
+		LeftElbow = A(80), RightElbow = A(80),
+	}
+end
+
+-- variações de espera
+POSES.Alongar = function(t)
+	local k = sin(math.clamp(t / 3, 0, 1) * math.pi)
+	return {
+		Waist = A(10 * k), Neck = A(18 * k),
+		LeftShoulder = A(0, 0, -150 * k), RightShoulder = A(0, 0, 150 * k),
+		LeftElbow = A(25 * k), RightElbow = A(25 * k),
+	}
+end
+
+POSES.Pensando = function(t)
+	return {
+		Waist = A(-4, sin(t * 0.5) * 6), Neck = A(-14, sin(t * 0.7) * 12, 6),
+		RightShoulder = A(55, 0, -18), RightElbow = A(115 + sin(t * 3) * 4),
+		LeftShoulder = A(30, 0, 22), LeftElbow = A(95),
+	}
+end
+
+-- reação enquanto a seringa esvazia
+POSES.Injetado = function(t)
+	local tr = math.noise(t * 20, 9) * 7
+	local k = math.min(t * 3, 1)
+	return {
+		Waist = A(-12 * k + tr * 0.5, -15 * k), Neck = A(-18 * k, 35 * k + tr),
+		LeftShoulder = A(20, 0, -75 * k + tr), LeftElbow = A(20),
+		RightShoulder = A(75 * k + tr, 0, -30 * k), RightElbow = A(105 * k),
+		LeftKnee = A(-18 * k + tr), RightKnee = A(-26 * k - tr),
+		LeftHip = A(10 * k), RightHip = A(14 * k),
+	}
+end
+
+-- recuperação depois da transformação
+POSES.Ofegante = function(t)
+	local f = sin(t * 6)
+	return {
+		Waist = A(-32 + f * 5), Neck = A(-6 - f * 4, sin(t * 0.8) * 10),
+		LeftShoulder = A(38 + f * 3, 0, -10), RightShoulder = A(38 + f * 3, 0, 10),
+		LeftElbow = A(25), RightElbow = A(25),
+		LeftHip = A(30), RightHip = A(30), LeftKnee = A(-42 - f * 3), RightKnee = A(-42 - f * 3),
+	}
+end
+
 local function bola(pos, tam, cor, forma)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 	p.Material, p.Color, p.Size, p.Position = Enum.Material.Neon, cor, tam, pos
-	p.Shape = forma or Enum.PartType.Ball
+	p.Shape, p.Material = forma or Enum.PartType.Block, Enum.Material.Neon
 	p.Parent = workspace
 	Debris:AddItem(p, 4)
 	return p
@@ -143,8 +258,8 @@ local function carga(centro, cor1, cor2)
 	end
 	for i = 0, 3 do -- anéis que sobem
 		task.delay(i * 0.45, function()
-			local anel = bola(centro - V(0, 2.5, 0), V(0.12, 8, 8), cor2, Enum.PartType.Cylinder)
-			anel.CFrame = CFrame.new(anel.Position) * CFrame.Angles(0, 0, rad(90))
+			local anel = bola(centro - V(0, 2.5, 0), V(0.12, 8, 8), cor2, Enum.PartType.Block)
+			anel.CFrame = CFrame.new(anel.Position) * CFrame.Angles(0, rad(45), rad(90))
 			anel.Transparency = 0.7
 			animar(anel, 0.9, { Position = centro + V(0, 4, 0), Size = V(0.12, 2, 2), Transparency = 1 })
 		end)
@@ -154,8 +269,8 @@ end
 local function revelar(centro, cor1, cor2)
 	local clarao = bola(centro, Vector3.one, Color3.new(1, 1, 1))
 	animar(clarao, 0.5, { Size = Vector3.one * 14, Transparency = 1 })
-	local onda = bola(centro - V(0, 2.5, 0), V(0.3, 2, 2), cor1, Enum.PartType.Cylinder)
-	onda.CFrame = CFrame.new(onda.Position) * CFrame.Angles(0, 0, rad(90))
+	local onda = bola(centro - V(0, 2.5, 0), V(0.3, 2, 2), cor1, Enum.PartType.Block)
+	onda.CFrame = CFrame.new(onda.Position) * CFrame.Angles(0, rad(45), rad(90))
 	animar(onda, 0.8, { Size = V(0.1, 22, 22), Transparency = 1 })
 	for i = 1, 30 do
 		local estilhaco = bola(centro, V(0.2, 0.2, 0.9), i % 2 == 0 and cor1 or cor2, Enum.PartType.Block)
@@ -166,6 +281,9 @@ local function revelar(centro, cor1, cor2)
 	local camera = workspace.CurrentCamera
 	if (camera.CFrame.Position - centro).Magnitude < 60 then tremor = 0.5 end
 end
+
+-- poses bruscas entram mais depressa
+local RAPIDAS = { Assustado = 0.12, Transformando = 0.2, Rugido = 0.15, Desmaio = 0.1 }
 
 local vistos = setmetatable({}, { __mode = "k" })
 
@@ -188,14 +306,54 @@ RunService.Stepped:Connect(function()
 			end
 		end
 
-		local pose = POSES[dummy:GetAttribute("Pose") or ""]
-		if not pose then continue end
-		local juntas = pose(math.max(0, agora - (dummy:GetAttribute("PoseInicio") or agora)), dummy:GetScale())
+		local px = dummy:GetAttribute("PxCor")
+		if px and os.clock() > (estado.proximoPixel or 0) then -- partículas quadradas
+			estado.proximoPixel = os.clock() + 0.18
+			local subida = dummy:GetAttribute("PxSubida") or 2
+			local p = bola(raiz.Position + V(math.random(-6, 6) / 4, math.random(-8, 6) / 4, math.random(-6, 6) / 4),
+				Vector3.one * 0.25, px)
+			animar(p, 1, { Position = p.Position + V(0, subida >= 0 and 2.5 or -2.5, 0), Size = Vector3.one * 0.05 })
+			Debris:AddItem(p, 1)
+		end
+
+		-- longe da câmera não vale a pena calcular
+		if (workspace.CurrentCamera.CFrame.Position - raiz.Position).Magnitude > 160 then continue end
+
+		local nome = dummy:GetAttribute("Pose") or ""
+		local pose = POSES[nome]
+		if estado.nome ~= nome then -- troca de pose: parte de onde o corpo está
+			estado.nome, estado.desde, estado.origem = nome, os.clock(), table.clone(estado.ultimo or {})
+		end
+		local mistura = math.clamp((os.clock() - estado.desde) / (RAPIDAS[nome] or 0.35), 0, 1)
+		mistura = mistura * mistura * (3 - 2 * mistura)
+		if not pose and (mistura >= 1 or not next(estado.origem)) then
+			estado.ultimo = nil -- o Animator do Roblox assume sozinho
+			continue
+		end
+
+		estado.fase = estado.fase or math.random() * 6
+		-- animação quadro a quadro (10 por segundo), como em jogo de pixel
+		local tempo = math.floor(math.max(0, agora - (dummy:GetAttribute("PoseInicio") or agora)) * 10) / 10
+		local juntas = pose and pose(tempo, dummy:GetScale())
+		local folego = math.sin((math.floor(os.clock() * 10) / 10 + estado.fase) * 2.1)
+		local ultimo = {}
 		for _, m in dummy:GetDescendants() do
 			if m:IsA("Motor6D") or m:IsA("AnimationConstraint") then
-				m.Transform = juntas[m.Name] or CFrame.identity
+				local alvo = m.Transform
+				if juntas then
+					alvo = juntas[m.Name] or CFrame.identity
+					if nome ~= "Desmaio" then -- respiração discreta por cima de qualquer pose
+						if m.Name == "Waist" then alvo *= A(folego * 1.2) end
+						if m.Name == "Neck" then alvo *= A(-folego * 0.8) end
+					end
+				end
+				local de = estado.origem[m.Name]
+				if de and mistura < 1 then alvo = de:Lerp(alvo, mistura) end
+				m.Transform = alvo
+				ultimo[m.Name] = alvo
 			end
 		end
+		estado.ultimo = ultimo
 	end
 end)
 

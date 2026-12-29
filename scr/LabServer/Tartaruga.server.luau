@@ -4,7 +4,7 @@ local RunService = game:GetService("RunService")
 local lab = workspace:WaitForChild("Laboratory")
 local piso = lab:WaitForChild("Structure"):WaitForChild("Floor"):WaitForChild("Piso")
 -- mesma origem usada pelos outros scripts do laboratório (topo do piso)
-local origem = piso.Position + Vector3.new(9, 0.2, -95)
+local origem = piso.Position + Vector3.new(piso.Size.X / 2 - (piso.Size.X > 60 and 19 or 18), 0.2, -95)
 
 -- AJUSTES
 local VELOCIDADE = 2.5 -- studs por segundo
@@ -51,7 +51,7 @@ local function nova(nome, tam, pos, cor, material, tipo)
 	p.CanCollide = false
 	p.CanTouch = false
 	local malha = Instance.new("SpecialMesh")
-	malha.MeshType = Enum.MeshType.Sphere -- permite formas ovais
+	malha.MeshType = Enum.MeshType.Brick -- permite formas ovais
 	malha.Parent = p
 	p.Parent = modelo
 	local info = { parte = p, desloc = CFrame.new(pos), fase = nil, cabeca = tipo == "cabeca", traseira = false }

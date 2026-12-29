@@ -24,12 +24,12 @@ ReplicatedStorage:WaitForChild("FalarRemote").OnClientEvent:Connect(function(par
 	t.Size = UDim2.new(1, -8, 1, -8)
 	t.BackgroundColor3 = cor or Color3.fromRGB(245, 248, 255)
 	t.TextColor3 = Color3.fromRGB(20, 22, 30)
-	t.Font = Enum.Font.GothamBold
+	t.Font = Enum.Font.Arcade
 	t.TextSize = 16
 	t.TextWrapped = true
 	t.Text = texto
 	t.Parent = gui
-	Instance.new("UICorner", t).CornerRadius = UDim.new(0, 14)
+	Instance.new("UICorner", t).CornerRadius = UDim.new(0, 0)
 	local escala = Instance.new("UIScale", t)
 	escala.Scale = 0
 	TweenService:Create(escala, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()

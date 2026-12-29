@@ -79,7 +79,7 @@ local function criarPeca(nome, tamanho, cframeLocal, cor, formaEsferica)
 
     if formaEsferica then
         local malha = Instance.new("SpecialMesh")
-        malha.MeshType = Enum.MeshType.Sphere
+        malha.MeshType = Enum.MeshType.Brick
         malha.Parent = parte
     end
 

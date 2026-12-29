@@ -16,15 +16,15 @@ local function novo(classe, pai, props)
 	o.Parent = pai
 	return o
 end
-local function canto(o) novo("UICorner", o, { CornerRadius = UDim.new(0, 8) }) return o end
+local function canto(o) novo("UICorner", o, { CornerRadius = UDim.new(0, 0) }) return o end
 local function texto(pai, x, y, w, h, t, tam)
 	return novo("TextLabel", pai, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h),
 		BackgroundTransparency = 1, Text = t, TextColor3 = BRANCO, TextSize = tam or 14, TextWrapped = true,
-		Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left })
+		Font = Enum.Font.Arcade, TextXAlignment = Enum.TextXAlignment.Left })
 end
 local function botao(pai, x, y, w, h, t, cor)
 	return canto(novo("TextButton", pai, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h),
-		Text = t, BackgroundColor3 = cor, TextColor3 = BRANCO, TextSize = 14, Font = Enum.Font.GothamBold }))
+		Text = t, BackgroundColor3 = cor, TextColor3 = BRANCO, TextSize = 14, Font = Enum.Font.Arcade }))
 end
 
 local gui = novo("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"),
@@ -46,7 +46,7 @@ local descricao = texto(janela, 462, 48, 222, 80, "Toque em uma modificação.")
 local lista = texto(janela, 462, 134, 222, 90, "")
 local estado = texto(janela, 462, 232, 222, 88, "")
 estado.TextColor3 = Color3.fromRGB(120, 220, 255)
-local aplicar = botao(janela, 462, 328, 222, 44, "APLICAR EXPERIMENTO", AZUL)
+local aplicar = botao(janela, 462, 328, 222, 44, "ENCHER SERINGA 💉", AZUL)
 local remover = botao(janela, 462, 380, 222, 44, "REMOVER MODIFICAÇÕES", Color3.fromRGB(180, 55, 60))
 
 fechar.Modal = true -- libera o mouse em primeira pessoa
@@ -98,7 +98,12 @@ local function enviar(acao, dado)
 	ocupado = false
 	if ok and sucesso then
 		if acao == "Limpar" then table.clear(selecao) atualizar() end
-		mostrar(resposta)
+		if acao == "Encher" then
+			estado.Text = "Seringa pronta! Entre na câmara e injete a cobaia."
+			task.delay(1.2, function() gui.Enabled = false end)
+		else
+			mostrar(resposta)
+		end
 	else
 		estado.Text = ok and resposta or "Falha de comunicação"
 	end
@@ -115,7 +120,7 @@ for i, nome in { "Zumbi", "Robô", "Vitória", "Polichinelo", "Luta", "Desmaio",
 	b.Activated:Connect(function() enviar("Animar", nome) end)
 end
 
-aplicar.Activated:Connect(function() enviar("Aplicar") end)
+aplicar.Activated:Connect(function() enviar("Encher") end)
 remover.Activated:Connect(function() enviar("Limpar") end)
 fechar.Activated:Connect(function() gui.Enabled = false end)
 
