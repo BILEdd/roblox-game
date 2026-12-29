@@ -220,6 +220,69 @@ POSES.Ofegante = function(t)
 	}
 end
 
+-- infecção por parasita
+POSES.Cambalear = function(t)
+	local b = sin(t * 5)
+	local k = math.min(t * 3, 1)
+	return {
+		Root = CFrame.new(b * 0.35, -0.2 * k, sin(t * 3) * 0.3) * A(0, 0, b * 9),
+		Waist = A(-20 * k + sin(t * 9) * 6, b * 15), Neck = A(-25 * k, sin(t * 7) * 30),
+		LeftShoulder = A(55 * k, 0, 25), LeftElbow = A(115 * k),
+		RightShoulder = A(60 * k, 0, -25), RightElbow = A(110 * k),
+		LeftHip = A(b * 22), RightHip = A(-b * 22),
+		LeftKnee = A(-20 - math.max(0, b) * 35), RightKnee = A(-20 - math.max(0, -b) * 35),
+	}
+end
+
+POSES.Ajoelhar = function(t, s)
+	local k = math.clamp(t / 0.9, 0, 1)
+	k = k * k
+	local f = sin(t * 7)
+	return {
+		Root = CFrame.new(0, -1.15 * s * k, 0),
+		Waist = A((-30 + f * 6) * k), Neck = A((-25 - f * 4) * k),
+		LeftShoulder = A(50 * k, 0, 15), RightShoulder = A(50 * k, 0, -15),
+		LeftElbow = A(90 * k), RightElbow = A(90 * k),
+		LeftHip = A(8 * k), RightHip = A(8 * k), LeftKnee = A(-100 * k), RightKnee = A(-100 * k),
+	}
+end
+
+POSES.Convulsao = function(t, s)
+	local forca = math.min(0.4 + t / 2, 1.3)
+	local j = function(f) return math.noise(t * 11, f) * 70 * forca end
+	return {
+		Root = CFrame.new(j(1) / 200, -1.15 * s + abs(j(2)) / 150, 0) * A(j(3) * 0.2, j(4) * 0.2, j(5) * 0.3),
+		Waist = A(25 * sin(t * 6) + j(6) * 0.5, j(7)), Neck = A(j(8), j(9)),
+		LeftShoulder = A(j(10), 0, -60 + j(11)), RightShoulder = A(j(12), 0, 60 + j(13)),
+		LeftElbow = A(60 + j(14)), RightElbow = A(60 + j(15)),
+		LeftHip = A(8), RightHip = A(8), LeftKnee = A(-100), RightKnee = A(-100),
+	}
+end
+
+POSES.Infectado = function(t)
+	local p = sin(t * 2)
+	local espasmo = math.max(0, math.noise(t * 2, 5) - 0.25) * 90
+	return {
+		Root = CFrame.new(0, -0.35 + p * 0.08, 0),
+		Waist = A(-25 + p * 4, p * 8), Neck = A(10, espasmo, 25 + espasmo * 0.5),
+		LeftShoulder = A(15 + p * 6, 0, -20), RightShoulder = A(25 - p * 6, 0, 18 + espasmo),
+		LeftElbow = A(30), RightElbow = A(45 + espasmo),
+		LeftHip = A(22, 0, -10), RightHip = A(14, 0, 10), LeftKnee = A(-38), RightKnee = A(-28),
+	}
+end
+
+-- a tela perde a cor durante a transformação (só para quem está perto)
+local function choque(centro)
+	if (workspace.CurrentCamera.CFrame.Position - centro).Magnitude > 60 then return end
+	local cor = Instance.new("ColorCorrectionEffect")
+	cor.Parent = game:GetService("Lighting")
+	TweenService:Create(cor, TweenInfo.new(1.8), { Saturation = -1, Contrast = 0.25 }):Play()
+	task.delay(4, function()
+		TweenService:Create(cor, TweenInfo.new(1), { Saturation = 0, Contrast = 0 }):Play()
+		Debris:AddItem(cor, 1.1)
+	end)
+end
+
 local function bola(pos, tam, cor, forma)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -295,7 +358,7 @@ RunService.Stepped:Connect(function()
 		local estado = vistos[dummy] or {}
 		vistos[dummy] = estado
 
-		for nome, efeito in { FxCarga = carga, FxRevelar = revelar } do
+		for nome, efeito in { FxCarga = carga, FxRevelar = revelar, FxParasita = choque } do
 			local quando = dummy:GetAttribute(nome)
 			if quando and estado[nome] ~= quando then
 				estado[nome] = quando
@@ -304,16 +367,6 @@ RunService.Stepped:Connect(function()
 						dummy:GetAttribute("Cor2") or Color3.fromRGB(190, 90, 255))
 				end
 			end
-		end
-
-		local px = dummy:GetAttribute("PxCor")
-		if px and os.clock() > (estado.proximoPixel or 0) then -- partículas quadradas
-			estado.proximoPixel = os.clock() + 0.18
-			local subida = dummy:GetAttribute("PxSubida") or 2
-			local p = bola(raiz.Position + V(math.random(-6, 6) / 4, math.random(-8, 6) / 4, math.random(-6, 6) / 4),
-				Vector3.one * 0.25, px)
-			animar(p, 1, { Position = p.Position + V(0, subida >= 0 and 2.5 or -2.5, 0), Size = Vector3.one * 0.05 })
-			Debris:AddItem(p, 1)
 		end
 
 		-- longe da câmera não vale a pena calcular
@@ -332,10 +385,10 @@ RunService.Stepped:Connect(function()
 		end
 
 		estado.fase = estado.fase or math.random() * 6
-		-- animação quadro a quadro (10 por segundo), como em jogo de pixel
-		local tempo = math.floor(math.max(0, agora - (dummy:GetAttribute("PoseInicio") or agora)) * 10) / 10
+		-- animação contínua, a cada quadro
+		local tempo = math.max(0, agora - (dummy:GetAttribute("PoseInicio") or agora))
 		local juntas = pose and pose(tempo, dummy:GetScale())
-		local folego = math.sin((math.floor(os.clock() * 10) / 10 + estado.fase) * 2.1)
+		local folego = math.sin((os.clock() + estado.fase) * 2.1)
 		local ultimo = {}
 		for _, m in dummy:GetDescendants() do
 			if m:IsA("Motor6D") or m:IsA("AnimationConstraint") then

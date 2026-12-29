@@ -6,7 +6,7 @@ local origem = piso.Position + Vector3.new(piso.Size.X / 2 - (piso.Size.X > 60 a
 local function levar(personagem)
 	personagem:WaitForChild("HumanoidRootPart")
 	task.wait()
-	local posicao = origem + Vector3.new(9, 4, 8) -- entrada do corredor
+	local posicao = workspace.Laboratory:GetAttribute("Entrada") or origem + Vector3.new(9, 4, 8) -- entrada do corredor
 	personagem:PivotTo(CFrame.lookAt(posicao, posicao + Vector3.zAxis))
 end
 

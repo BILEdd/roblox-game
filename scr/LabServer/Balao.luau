@@ -17,6 +17,7 @@ Balao.Falas = {
 }
 
 function Balao.Falar(parte, texto, cor, segundos)
+	if true then return end -- balões desligados
 	if parte and parte.Parent then
 		remoto:FireAllClients(parte, texto, cor, segundos or 2.5)
 	end

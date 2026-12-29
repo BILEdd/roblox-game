@@ -58,6 +58,9 @@ add("monstro", "Monstro", "👹", "Vira uma criatura com chifres e espinhos.",
 add("soro_golias", "Soro Golias", "🕷️", "Injeta o soro numa aranha-golias. Use sozinho.",
 	{ particulas = {}, extras = {}, acoes = {} })
 
+add("parasita", "Parasita", "🪱", "Um parasita toma o corpo. Use sozinho.",
+	{ particulas = {}, extras = {}, acoes = {} })
+
 local function receita(a, b, nome, descricao, dados)
 	dados.ingredientes, dados.nome, dados.descricao = { a, b }, nome, descricao
 	table.insert(Config.Receitas, dados)

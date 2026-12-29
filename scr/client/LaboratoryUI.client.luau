@@ -7,8 +7,8 @@ local Config = require(ReplicatedStorage:WaitForChild("MutationConfig"))
 local abrir = ReplicatedStorage:WaitForChild("ExperimentoAbrir")
 local pedido = ReplicatedStorage:WaitForChild("ExperimentoPedido")
 
-local FUNDO, CARD = Color3.fromRGB(18, 22, 30), Color3.fromRGB(32, 39, 52)
-local AZUL, BRANCO = Color3.fromRGB(40, 140, 255), Color3.fromRGB(235, 240, 250)
+local FUNDO, CARD = Color3.fromRGB(12, 18, 20), Color3.fromRGB(24, 34, 38)
+local AZUL, BRANCO = Color3.fromRGB(30, 140, 135), Color3.fromRGB(235, 240, 250)
 
 local function novo(classe, pai, props)
 	local o = Instance.new(classe)
@@ -16,15 +16,15 @@ local function novo(classe, pai, props)
 	o.Parent = pai
 	return o
 end
-local function canto(o) novo("UICorner", o, { CornerRadius = UDim.new(0, 0) }) return o end
+local function canto(o) novo("UICorner", o, { CornerRadius = UDim.new(0, 6) }) return o end
 local function texto(pai, x, y, w, h, t, tam)
 	return novo("TextLabel", pai, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h),
 		BackgroundTransparency = 1, Text = t, TextColor3 = BRANCO, TextSize = tam or 14, TextWrapped = true,
-		Font = Enum.Font.Arcade, TextXAlignment = Enum.TextXAlignment.Left })
+		Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left })
 end
 local function botao(pai, x, y, w, h, t, cor)
 	return canto(novo("TextButton", pai, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h),
-		Text = t, BackgroundColor3 = cor, TextColor3 = BRANCO, TextSize = 14, Font = Enum.Font.Arcade }))
+		Text = t, BackgroundColor3 = cor, TextColor3 = BRANCO, TextSize = 14, Font = Enum.Font.GothamMedium }))
 end
 
 local gui = novo("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"),
@@ -46,7 +46,7 @@ local descricao = texto(janela, 462, 48, 222, 80, "Toque em uma modificação.")
 local lista = texto(janela, 462, 134, 222, 90, "")
 local estado = texto(janela, 462, 232, 222, 88, "")
 estado.TextColor3 = Color3.fromRGB(120, 220, 255)
-local aplicar = botao(janela, 462, 328, 222, 44, "ENCHER SERINGA 💉", AZUL)
+local aplicar = botao(janela, 462, 328, 222, 44, "ENCHER SERINGA", AZUL)
 local remover = botao(janela, 462, 380, 222, 44, "REMOVER MODIFICAÇÕES", Color3.fromRGB(180, 55, 60))
 
 fechar.Modal = true -- libera o mouse em primeira pessoa
@@ -61,12 +61,12 @@ local function atualizar()
 		local marcado = table.find(selecao, id) ~= nil
 		card.borda.Enabled = marcado
 		TweenService:Create(card.botao, TweenInfo.new(0.15),
-			{ BackgroundColor3 = marcado and Color3.fromRGB(35, 75, 130) or CARD }):Play()
+			{ BackgroundColor3 = marcado and Color3.fromRGB(28, 82, 82) or CARD }):Play()
 	end
 end
 
 for ordem, m in Config.Lista do
-	local b = botao(grade, 0, 0, 100, 86, m.icone .. "\n" .. m.nome, CARD)
+	local b = botao(grade, 0, 0, 100, 86, m.nome:upper(), CARD)
 	b.LayoutOrder, b.TextSize, b.TextWrapped = ordem, 13, true
 	local borda = novo("UIStroke", b, { Color = m.cor or AZUL, Thickness = 3, Enabled = false,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
@@ -115,7 +115,7 @@ for i, nome in { "Parado", "Andar", "Correr", "Pular", "Cair", "Acenar", "Aponta
 end
 
 for i, nome in { "Zumbi", "Robô", "Vitória", "Polichinelo", "Luta", "Desmaio", "Flutuar", "Rugido" } do
-	local b = botao(janela, 16 + (i - 1) * 84, 480, 80, 40, nome, Color3.fromRGB(55, 45, 90))
+	local b = botao(janela, 16 + (i - 1) * 84, 480, 80, 40, nome, Color3.fromRGB(34, 48, 54))
 	b.TextSize = 12
 	b.Activated:Connect(function() enviar("Animar", nome) end)
 end
@@ -127,7 +127,7 @@ fechar.Activated:Connect(function() gui.Enabled = false end)
 abrir.OnClientEvent:Connect(function(sala, nome, e)
 	salaAtual = sala
 	selecao = table.clone(e.ids)
-	titulo.Text = "🧬 CONSOLE DE EXPERIMENTOS | " .. nome
+	titulo.Text = "ISOLAMENTO  /  " .. nome
 	mostrar(e)
 	atualizar()
 	local tela = workspace.CurrentCamera.ViewportSize

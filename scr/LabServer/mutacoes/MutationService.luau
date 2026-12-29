@@ -12,6 +12,7 @@ local Hibridos = require(script.Parent.Hibridos)
 local Aranha = require(script.Parent.AranhaService)
 local Animacoes = require(script.Parent.DummyAnimations)
 local Balao = require(script.Parent.Parent.Balao)
+local Parasita = require(script.Parent.Parasita)
 
 local MutationService = {}
 
@@ -19,7 +20,8 @@ local CollectionService = game:GetService("CollectionService")
 
 -- animações feitas nas juntas (desenhadas pelo DummyVivo no cliente)
 local POSES = { Rugido = true, Zumbi = true, ["Robô"] = true, ["Vitória"] = true,
-	Polichinelo = true, Luta = true, Desmaio = true, Flutuar = true }
+	Polichinelo = true, Luta = true, Desmaio = true, Flutuar = true,
+	Infectado = true }
 
 local function posar(dummy, nome)
 	CollectionService:AddTag(dummy, "Cobaia")
@@ -97,15 +99,15 @@ end
 
 local function criarDummy(area, nome, centro)
 	local descricao = Instance.new("HumanoidDescription")
-	local pele = Color3.fromRGB(224, 172, 135)
-	local roupa = Color3.fromRGB(215, 228, 245)
+	local pele = Color3.fromRGB(232, 234, 234)
+	local roupa = Color3.fromRGB(208, 224, 228)
 
 	descricao.HeadColor = pele
 	descricao.LeftArmColor = pele
 	descricao.RightArmColor = pele
 	descricao.TorsoColor = roupa
-	descricao.LeftLegColor = Color3.fromRGB(70, 85, 120)
-	descricao.RightLegColor = Color3.fromRGB(70, 85, 120)
+	descricao.LeftLegColor = Color3.fromRGB(208, 224, 228)
+	descricao.RightLegColor = Color3.fromRGB(208, 224, 228)
 
 	local ok, modelo = pcall(function()
 		return Players:CreateHumanoidModelFromDescription(descricao, Enum.HumanoidRigType.R15)
@@ -149,6 +151,19 @@ local function criarDummy(area, nome, centro)
 	modelo:PivotTo(CFrame.lookAt(centro, centro + Vector3.xAxis))
 	Efeitos.Apoiar(modelo, CFrame.lookAt(centro, centro + Vector3.xAxis))
 	return modelo
+end
+
+-- reação do corpo antes de qualquer mutação: cambaleia, cai e convulsiona
+local function convulsionar(sala)
+	local dummy = sala.dummy
+	posar(dummy, "Cambalear")
+	task.wait(1.6)
+	posar(dummy, "Ajoelhar")
+	task.wait(1.4)
+	dummy:SetAttribute("FxParasita", workspace:GetServerTimeNow())
+	posar(dummy, "Convulsao")
+	task.wait(2)
+	Parasita.Sangue(sala, 16, 3.5)
 end
 
 -- area: Model da sala de contenção.
@@ -218,6 +233,8 @@ end
 
 local function restaurar(sala)
 	Aranha.Remover(sala)
+	Parasita.Remover(sala)
+	if sala.animacao == "Infectado" then sala.animacao = "Parado" end
 
 	if sala.dummy and sala.dummy.Parent then
 		local p = (sala.dummy:GetAttribute("Base") or sala.dummy:GetPivot()).Position
@@ -258,6 +275,10 @@ function MutationService.Encher(sala, ids, player)
 		return false, "O Soro Golias deve ser aplicado sozinho"
 	end
 
+	if table.find(limpos, "parasita") and #limpos > 1 then
+		return false, "O Parasita deve ser aplicado sozinho"
+	end
+
 	local mochila = player:FindFirstChildOfClass("Backpack")
 	local personagem = player.Character
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
@@ -279,15 +300,18 @@ function MutationService.Encher(sala, ids, player)
 	local cabo = peca("Handle", Vector3.new(0.45, 0.45, 1.6), 0, Color3.fromRGB(210, 235, 255), Enum.Material.Glass, 0.6)
 	cabo.Parent = tool
 	local mistura = Combinacao.Resolver(Config, limpos).cores[1] or Color3.fromRGB(120, 255, 90)
+	local branco, escuro = Color3.fromRGB(226, 230, 232), Color3.fromRGB(34, 38, 44)
 	for _, d in {
-		{ "Liquido", Vector3.new(0.34, 0.34, 1.3), 0, mistura, Enum.Material.Neon },
-		{ "Agulha", Vector3.new(0.06, 0.06, 1.1), -1.35, Color3.fromRGB(200, 205, 215), Enum.Material.Metal },
-		{ "Bico", Vector3.new(0.55, 0.55, 0.15), -0.85, Color3.fromRGB(60, 66, 76), Enum.Material.Metal },
-		{ "Haste", Vector3.new(0.14, 0.14, 0.7), 1.1, Color3.fromRGB(150, 156, 168), Enum.Material.Metal },
-		{ "Embolo", Vector3.new(0.7, 0.7, 0.15), 1.5, Color3.fromRGB(40, 140, 255), Enum.Material.SmoothPlastic },
+		{ "Liquido", Vector3.new(0.34, 0.34, 1.3), 0, mistura, Enum.Material.Neon, 0 },
+		{ "Corpo", Vector3.new(0.6, 0.35, 1.8), 0.1, branco, Enum.Material.SmoothPlastic, -0.38 },
+		{ "Trilho", Vector3.new(0.25, 0.15, 1.6), 0, escuro, Enum.Material.Metal, 0.3 },
+		{ "Bocal", Vector3.new(0.45, 0.45, 0.35), -1, escuro, Enum.Material.Metal, -0.1 },
+		{ "Agulha", Vector3.new(0.08, 0.08, 0.7), -1.5, branco, Enum.Material.Metal, -0.1 },
+		{ "Visor", Vector3.new(0.4, 0.4, 0.12), 1.05, mistura, Enum.Material.Neon, -0.3 },
+		{ "Cabo", Vector3.new(0.35, 0.9, 0.45), 0.7, escuro, Enum.Material.SmoothPlastic, -0.95 },
 	} do
 		local p = peca(d[1], d[2], d[3], d[4], d[5])
-		p.CFrame = cabo.CFrame * CFrame.new(0, 0, d[3])
+		p.CFrame = cabo.CFrame * CFrame.new(0, d[6], d[3])
 		local w = Instance.new("WeldConstraint")
 		w.Part0, w.Part1, w.Parent = cabo, p, p
 		p.Parent = tool
@@ -321,6 +345,7 @@ function MutationService.Aplicar(sala, ids)
 		end
 
 		restaurar(sala)
+		convulsionar(sala)
 		if sala.dummy and sala.dummy.Parent then
 			sala.dummy:Destroy()
 		end
@@ -330,6 +355,14 @@ function MutationService.Aplicar(sala, ids)
 			detalhe = "A criatura está ativa na câmara de contenção.",
 			ids = limpos,
 		}
+		return true
+	end
+
+	if table.find(limpos, "parasita") then
+		if #limpos > 1 then return false, "O Parasita deve ser aplicado sozinho" end
+		restaurar(sala)
+		Parasita.Iniciar(sala)
+		sala.estado = { texto = "Cobaia infectada", detalhe = "O parasita assumiu o hospedeiro.", ids = limpos }
 		return true
 	end
 
@@ -343,15 +376,7 @@ function MutationService.Aplicar(sala, ids)
 		dummy:SetAttribute("Cor2", resultado.cores[2] or cor1:Lerp(Color3.new(1, 1, 1), 0.5))
 	end
 
-	-- 1. carga: a cobaia levita, gira e se contorce
-	colorir(sala.dummy)
-	posar(sala.dummy, "Transformando")
-	sala.dummy:SetAttribute("FxCarga", workspace:GetServerTimeNow())
-	task.wait(2.2)
-
-	-- 2. explosão de luz e nova forma
-	colorir(sala.dummy)
-	sala.dummy:SetAttribute("FxRevelar", workspace:GetServerTimeNow())
+	convulsionar(sala)
 	posar(sala.dummy, "Rugido")
 	local transformado = sala.dummy
 	Efeitos.Aplicar(transformado, resultado, sala.chao)
