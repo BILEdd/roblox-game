@@ -13,7 +13,7 @@ local assets = ServerStorage:FindFirstChild("LabAssets")
 local kit = assets and assets:FindFirstChild("BichoKit")
 
 local CORES = {
-	Rato = { C(128, 118, 112), C(232, 150, 160), C(18, 14, 14) },
+	Rato = { C(132, 126, 122), C(226, 150, 148), C(40, 24, 18), C(204, 190, 162), C(240, 176, 30), C(238, 234, 222) },
 	Tartaruga = { C(118, 178, 100), C(52, 92, 76), C(222, 208, 150) },
 	Arsenal = { C(80, 90, 100), C(90, 235, 110), C(30, 32, 36) },
 }
@@ -148,5 +148,5 @@ local function arsenal()
 end
 
 arsenal()
-criar("Rato", V(O.X + 18, O.Y, O.Z + 20), 5)
+criar("Rato", V(O.X + 18, O.Y, O.Z + 20), 3.5)
 criar("Tartaruga", V(O.X + 12, O.Y, O.Z + 40), 1.6)

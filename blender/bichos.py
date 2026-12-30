@@ -13,25 +13,45 @@ def T(j, pts, r, n=10): tubo(j[0], j[1], pts, r, n)
 def B(j, c, r): bola(j[0], j[1], c, r)
 
 # esqueleto: junta = (pai, posicao relativa ao pai)
-ESQ = {"Rato": {"Corpo": (None, (0, .9, 0)), "Cabeca": ("Corpo", (0, .15, -1)), "Cauda1": ("Corpo", (0, -.1, 1.1)),
-        "Cauda2": ("Cauda1", (0, 0, .9)), "PataA": ("Corpo", (-.55, -.35, -.6)), "PataB": ("Corpo", (.55, -.35, -.6)),
-        "PataC": ("Corpo", (-.6, -.35, .6)), "PataD": ("Corpo", (.6, -.35, .6))},
+ESQ = {"Rato": {"Corpo": (None, (0, 2.3, 0)), "Cabeca": ("Corpo", (0, 1.45, -.15)), "Cauda1": ("Corpo", (0, -.45, .65)),
+        "Cauda2": ("Cauda1", (0, -.7, 1.1)), "BracoE": ("Corpo", (-.72, .85, -.05)), "BracoD": ("Corpo", (.72, .85, -.05)),
+        "PernaE": ("Corpo", (-.55, -.55, 0)), "PernaD": ("Corpo", (.55, -.55, 0))},
     "Tartaruga": {"Corpo": (None, (0, 1.5, 0)), "Cabeca": ("Corpo", (0, .1, -2)), "PataA": ("Corpo", (-1.6, -.4, -1.3)),
         "PataB": ("Corpo", (1.6, -.4, -1.3)), "PataC": ("Corpo", (-1.6, -.4, 1.3)), "PataD": ("Corpo", (1.6, -.4, 1.3))}}
-# rato (tons: 1 pelo, 2 rosa, 3 preto)
-j = peca("Rato", "Corpo", 1); T(j, [(0,0,-1),(0,.1,-.4),(0,.15,.4),(0,0,1),(0,-.1,1.25)], [.45,.7,.82,.6,.12], 16)
-j = peca("Rato", "Cabeca", 1); T(j, [(0,0,.1),(0,.05,-.35),(0,-.05,-.8),(0,-.15,-1.15)], [.48,.5,.26,.08], 14)
-j = peca("Rato", "Cabeca", 2); B(j, (0,-.15,-1.18), .1)
-for x in (-.38, .38):
-    T(j, [(x,.42,-.1),(x*1.25,.7,-.12),(x*1.3,.92,-.12)], [.12,.34,.08], 12)
-    for k in (-1, 0, 1): T(peca("Rato", "Cabeca", 2), [(x*.3,-.15,-1.05),(x*2,-.15+k*.14,-1.0)], [.012,.008], 4)
-for x in (-.27, .27): B(peca("Rato", "Cabeca", 3), (x,.14,-.68), .1)
-T(peca("Rato", "Cauda1", 2), [(0,0,0),(.08,-.1,.45),(0,-.2,.95)], [.14,.11,.09], 8)
-T(peca("Rato", "Cauda2", 2), [(0,-.2,0),(-.12,-.3,.6),(.1,-.3,1.2)], [.09,.06,.01], 8)
-for n in "ABCD":
-    T(peca("Rato", "Pata"+n, 1), [(0,.1,0),(0,-.3,-.05)], [.2,.13])
-    j = peca("Rato", "Pata"+n, 2)
-    for k in (-1, 0, 1): T(j, [(0,-.35,-.05),(k*.14,-.5,-.36)], [.07,.025], 6)
+# rato em pe (tons: 1 pelo, 2 pele rosa, 3 escuro, 4 barriga, 5 olho amarelo, 6 dentes/bigodes)
+def R(junta, tom): return peca("Rato", junta, tom)
+j = R("Corpo", 1); T(j, [(0,-.95,.1),(0,-.55,.08),(0,.1,0),(0,.75,.02),(0,1.15,-.02),(0,1.55,-.12)], [.45,.82,.72,.7,.46,.36], 20)
+for x in (-.5, .5): B(j, (x,.85,0), .34); B(j, (x*.9,-.6,.08), .42)
+T(R("Corpo", 4), [(0,-.8,-.28),(0,-.35,-.36),(0,.3,-.33),(0,.85,-.3),(0,1.3,-.22)], [.28,.52,.47,.45,.24], 20)
+j = R("Cabeca", 1); B(j, (0,.45,0), .68); T(j, [(0,0,0),(0,.35,0)], [.36,.5], 14)
+T(j, [(0,.4,-.25),(0,.24,-.72),(0,.2,-.98)], [.52,.34,.2], 18)
+for x in (-.3, .3): B(j, (x,.14,-.78), .37)
+for x, s in ((-.55,-1),(.55,1)):
+    T(R("Cabeca", 1), [(x*.85,.9,.08),(x*1.25,1.22,.1)], [.24,.16], 10)
+    T(R("Cabeca", 1), [(x*1.45,1.45,.14),(x*1.45,1.45,.2)], [.52,.5], 24)
+    T(R("Cabeca", 2), [(x*1.45,1.45,.06),(x*1.45,1.45,.12)], [.38,.4], 24)
+    B(R("Cabeca", 5), (s*.3,.66,-.56), .21)
+    B(R("Cabeca", 3), (s*.32,.66,-.745), .085)
+    T(R("Cabeca", 1), [(s*.08,.82,-.66),(s*.32,.9,-.66),(s*.55,.78,-.48)], [.06,.085,.05], 8)
+    for k in (-1,0,1):
+        T(R("Cabeca", 6), [(s*.22,.2+k*.06,-.98),(s*.75,.22+k*.17,-1.02),(s*1.25,.14+k*.28,-.82)], [.014,.012,.006], 4)
+    T(R("Cabeca", 6), [(s*.07,.0,-.94),(s*.07,-.22,-.96)], [.075,.055], 4)
+B(R("Cabeca", 2), (0,.36,-1.15), .17)
+T(R("Cabeca", 3), [(-.22,.02,-.82),(0,-.01,-.92),(.22,.02,-.82)], [.03,.045,.03], 6)
+for n, s in (("BracoE",-1),("BracoD",1)):
+    T(R(n, 1), [(0,0,0),(s*.38,-.55,.08),(s*.42,-.75,.05),(s*.32,-1.25,-.35),(s*.27,-1.45,-.48)], [.3,.19,.18,.14,.11], 12)
+    B(R(n, 2), (s*.26,-1.57,-.55), .18)
+    for k in (-1.5,-.5,.5,1.5):
+        a = (s*.26+k*.12,-1.62,-.6); b = (s*.26+k*.24,-1.9,-.72); c = (s*.26+k*.28,-2.08,-.73)
+        T(R(n, 2), [a,b], [.07,.05], 8); T(R(n, 3), [b,c], [.055,.006], 6)
+for n, s in (("PernaE",-1),("PernaD",1)):
+    T(R(n, 1), [(0,0,0),(s*.2,-.4,-.15),(s*.16,-.8,-.35),(s*.02,-1.15,.05),(0,-1.45,.18),(0,-1.68,0)], [.42,.33,.22,.16,.13,.12], 14)
+    T(R(n, 2), [(0,-1.66,.05),(0,-1.73,-.25),(0,-1.75,-.45)], [.13,.19,.2], 12)
+    for k in (-1.5,-.5,.5,1.5):
+        a = (k*.1,-1.75,-.45); b = (k*.25,-1.77,-.82); c = (k*.29,-1.8,-1.02)
+        T(R(n, 2), [a,b], [.085,.065], 8); T(R(n, 3), [b,c], [.062,.006], 6)
+T(R("Cauda1", 2), [(0,0,0),(0,-.4,.6),(0,-.7,1.1)], [.19,.15,.12], 12)
+T(R("Cauda2", 2), [(0,0,0),(.15,-.45,.6),(.55,-.62,1.15),(1.1,-.55,1.3)], [.12,.09,.06,.015], 10)
 # tartaruga (tons: 1 pele, 2 casco, 3 borda/olhos)
 j = peca("Tartaruga", "Corpo", 2); T(j, [(0,y,0) for y in (-.1,.4,.9,1.35,1.6)], [2.1,2.0,1.65,1.0,.15], 20)
 for i in range(6):
@@ -66,12 +86,18 @@ def patas(t, amp, sobe):
 def ciclo(dur, fn): return dur, [(dur*i/8, fn(i/8)) for i in range(9)]
 def seq(*q): return q[-1][0], list(q)
 S = lambda t: math.sin(t*math.tau)
+def passo(t):
+    s = S(t)
+    return {"PernaE":(32*s,0,0,0,max(0,s)*.25,0), "PernaD":(-32*s,0,0,0,max(0,-s)*.25,0), "BracoE":(-28*s,0,-6), "BracoD":(28*s,0,6),
+            "Corpo":(-10,S(t)*8,S(t)*4,0,abs(S(t))*.12,0), "Cabeca":(8,-S(t)*7,0), "Cauda1":(0,s*22,0), "Cauda2":(0,S(t-.2)*30,0)}
+juntas_farejar = {"Corpo":(-28,0,0,0,-.25,0), "PernaE":(30,0,-6), "PernaD":(-5,0,6), "BracoE":(70,0,20), "BracoD":(70,0,-20)}
+def com(**k): return dict(juntas_farejar, **k)
 ANIM = {"Rato": {
-    "andar": ciclo(.45, lambda t: dict(patas(t, 40, .2), Corpo=(S(t*2)*3,0,0,0,abs(S(t))*.1,0), Cabeca=(-S(t*2)*5,0,0), Cauda1=(0,S(t)*22,0), Cauda2=(0,S(t-.2)*32,0))),
-    "farejar": seq((0,{}), (.4,{"Corpo":(48,0,0,0,.35,0),"PataA":(45,0,0),"PataB":(45,0,0),"PataC":(-45,0,0),"PataD":(-45,0,0),"Cabeca":(-25,0,0)}),
-        (.8,{"Corpo":(52,0,0,0,.4,0),"Cabeca":(-10,35,0),"PataA":(70,0,0),"PataB":(30,0,0),"PataC":(-50,0,0),"PataD":(-50,0,0)}),
-        (1.4,{"Corpo":(50,0,0,0,.4,0),"Cabeca":(-20,-35,0),"PataA":(30,0,0),"PataB":(70,0,0),"PataC":(-50,0,0),"PataD":(-50,0,0),"Cauda1":(0,30,0)}), (2,{})),
-    "cocar": ciclo(1.2, lambda t: {"Corpo":(0,0,S(t)*4+8), "Cabeca":(0,-20,18+S(t*4)*5), "PataD":(60+S(t*6)*30,0,35,0,.3,0), "Cauda1":(0,S(t)*30,0)})},
+    "andar": ciclo(.8, passo),
+    "farejar": seq((0,{}), (.45,com(Cabeca=(25,0,0))), (.75,com(Cabeca=(38,32,8))), (1.05,com(Cabeca=(22,32,8))),
+        (1.5,com(Cabeca=(38,-34,-8), Cauda1=(0,30,0))), (1.8,com(Cabeca=(22,-34,-8))), (2.4,{})),
+    "cocar": ciclo(1.4, lambda t: {"BracoD":(48+S(t*4)*9,0,-48), "BracoE":(15,0,-28), "Cabeca":(-6,-14,14+S(t)*5),
+        "Corpo":(4,0,S(t)*4), "Cauda1":(0,S(t)*28,0), "Cauda2":(0,S(t-.25)*38,0)})},
   "Tartaruga": {
     "andar": ciclo(1.6, lambda t: dict(patas(t, 24, .25), Corpo=(0,0,S(t)*3,0,abs(S(t))*.08,0), Cabeca=(S(t*2)*5,S(t)*7,0))),
     "esconder": seq((0,{}), (.25,{"Cabeca":(-8,0,0,0,0,-.4)}), (.7,{"Cabeca":(0,0,0,0,-.1,1.6),"Corpo":(0,0,0,0,-.7,0),"PataA":(0,0,-65,.4,.4,0),"PataB":(0,0,65,-.4,.4,0),"PataC":(0,0,-65,.4,.4,0),"PataD":(0,0,65,-.4,.4,0)}),
@@ -98,9 +124,37 @@ def amostrar(bicho, nome, dur, quadros):
             saida[jn].append("{" + num([math.degrees(a) for a in e.rotation_euler] + list(e.location)) + "}")
     return saida
 
+def alisar():
+    """funde as formas de cada peca numa superficie continua e lisa"""
+    for o in list(bpy.context.scene.collection.all_objects) + list(bpy.context.collection.objects):
+        if o.type != "MESH" or o.get("liso"): continue
+        o["liso"] = True
+        bicho, _, tom = o.name.split("-")
+        fino = (bicho == "Rato" and tom in ("3", "6")) or bicho == "Arsenal"
+        bpy.context.view_layer.objects.active = o
+        if not fino:
+            r = o.modifiers.new("r", "REMESH"); r.mode, r.voxel_size = "VOXEL", .035
+            bpy.ops.object.modifier_apply(modifier=r.name)
+            s = o.modifiers.new("s", "SMOOTH"); s.iterations, s.factor = (1, .4) if (bicho == "Rato" and tom == "2") else (6, .6)
+            bpy.ops.object.modifier_apply(modifier=s.name)
+            tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+            if tris > 4000:
+                d = o.modifiers.new("d", "DECIMATE"); d.ratio = 4000 / tris
+                bpy.ops.object.modifier_apply(modifier=d.name)
+            for p in o.data.polygons: p.use_smooth = True
+
+def medidas_finais():
+    saida = {}
+    for o in bpy.context.scene.collection.all_objects:
+        if o.type != "MESH": continue
+        r = [(v.co.x, v.co.z, -v.co.y) for v in o.data.vertices]
+        mn = [min(p[i] for p in r) for i in range(3)]; mx = [max(p[i] for p in r) for i in range(3)]
+        saida[o.name] = ([mx[i]-mn[i] for i in range(3)], [(mx[i]+mn[i])/2 for i in range(3)])
+    return saida
+
 def gerar():
     med = ["-- gerado por blender/bichos.py", "local V = Vector3.new", "return {", "\tpecas = {"]
-    for n, (s, c) in kit["medidas"]().items():
+    for n, (s, c) in medidas_finais().items():
         med.append('\t\t["%s"] = { V(%s), V(%s) },' % (n, num(s), num(c)))
     med += ["\t},", "\tesqueleto = {"]
     for b, js in ESQ.items():
@@ -116,6 +170,10 @@ def gerar():
         arq.write("\n".join(med + ["\t},", "}", ""]))
 
 if __name__ == "__main__":
-    bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
+    kit["montar"]("BichoKit.fbx")   # cria os objetos
+    alisar()
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in bpy.context.scene.collection.all_objects: o.select_set(o.type == "MESH")
+    bpy.ops.export_scene.fbx(filepath=os.path.join(AQUI, "exportados", "BichoKit.fbx"), use_selection=True,
+        object_types={"MESH"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, mesh_smooth_type="FACE")
     gerar()
-    kit["montar"]("BichoKit.fbx")
