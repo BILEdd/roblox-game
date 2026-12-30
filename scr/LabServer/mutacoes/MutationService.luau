@@ -13,6 +13,8 @@ local Aranha = require(script.Parent.AranhaService)
 local Animacoes = require(script.Parent.DummyAnimations)
 local Balao = require(script.Parent.Parent.Balao)
 local Parasita = require(script.Parent.Parasita)
+local Verme = require(script.Parent.Verme)
+local Entradas = require(script.Parent.Entradas)
 
 local MutationService = {}
 
@@ -24,6 +26,11 @@ local POSES = { Rugido = true, Zumbi = true, ["Robô"] = true, ["Vitória"] = tr
 	Infectado = true }
 
 local function posar(dummy, nome)
+	-- para as animações padrão do Roblox, senão tocam junto com as do Blender
+	local animator = nome ~= "" and dummy:FindFirstChildWhichIsA("Animator", true)
+	if animator then
+		for _, faixa in animator:GetPlayingAnimationTracks() do faixa:Stop(0) end
+	end
 	CollectionService:AddTag(dummy, "Cobaia")
 	dummy:SetAttribute("PoseInicio", workspace:GetServerTimeNow())
 	dummy:SetAttribute("Pose", nome)
@@ -234,6 +241,7 @@ end
 local function restaurar(sala)
 	Aranha.Remover(sala)
 	Parasita.Remover(sala)
+	Verme.Remover(sala)
 	if sala.animacao == "Infectado" then sala.animacao = "Parado" end
 
 	if sala.dummy and sala.dummy.Parent then
@@ -277,6 +285,10 @@ function MutationService.Encher(sala, ids, player)
 
 	if table.find(limpos, "parasita") and #limpos > 1 then
 		return false, "O Parasita deve ser aplicado sozinho"
+	end
+
+	if table.find(limpos, "verme") and #limpos > 1 then
+		return false, "O Verme deve ser aplicado sozinho"
 	end
 
 	local mochila = player:FindFirstChildOfClass("Backpack")
@@ -366,6 +378,15 @@ function MutationService.Aplicar(sala, ids)
 		return true
 	end
 
+	if table.find(limpos, "verme") then
+		if #limpos > 1 then return false, "O Verme deve ser aplicado sozinho" end
+		restaurar(sala)
+		convulsionar(sala)
+		Verme.Iniciar(sala)
+		sala.estado = { texto = "Verme das Areias", detalhe = "O hospedeiro foi engolido pela areia.", ids = limpos }
+		return true
+	end
+
 	local resultado = Combinacao.Resolver(Config, limpos)
 	resultado.ids = limpos
 	restaurar(sala)
@@ -376,7 +397,7 @@ function MutationService.Aplicar(sala, ids)
 		dummy:SetAttribute("Cor2", resultado.cores[2] or cor1:Lerp(Color3.new(1, 1, 1), 0.5))
 	end
 
-	convulsionar(sala)
+	Entradas.Tocar(sala, limpos)
 	posar(sala.dummy, "Rugido")
 	local transformado = sala.dummy
 	Efeitos.Aplicar(transformado, resultado, sala.chao)

@@ -242,8 +242,6 @@ function MutationEffects.Aplicar(model, res, chao)
 		while model.Parent do
 			t += 0.05
 			local cf = model:GetAttribute("Base") or base
-			if faz.flutuar then cf += Vector3.new(0, 1 + math.sin(t * 2) * 0.4, 0) end
-			if faz.girar then cf *= CFrame.Angles(0, t, 0) end
 			if faz.tremer and t % 2 < 0.4 then
 				cf += Vector3.new(rng:NextNumber(-0.08, 0.08), 0, rng:NextNumber(-0.08, 0.08))
 			end

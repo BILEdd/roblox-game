@@ -68,6 +68,66 @@ anim("Farejar", 3, True, Root=[(0,0,0,0,0,-.9,0),(3,0,0,0,0,-.9,0)], Waist=[(0,-
      LeftHip=[(0,62,0,-14),(3,62,0,-14)], RightHip=[(0,45,0,14),(3,45,0,14)], LeftKnee=[(0,-85,0,0),(3,-85,0,0)], RightKnee=[(0,-70,0,0),(3,-70,0,0)],
      LeftShoulder=[(0,45,0,-12),(1.5,62,0,-12),(3,45,0,-12)], RightShoulder=[(0,62,0,12),(1.5,45,0,12),(3,62,0,12)])
 
+# ---- entradas: uma animacao de transformacao para cada mutacao e fusao
+NOMES = dict(R="Root", W="Waist", N="Neck", LS="LeftShoulder", RS="RightShoulder", LE="LeftElbow", RE="RightElbow",
+             LH="LeftHip", RH="RightHip", LK="LeftKnee", RK="RightKnee")
+def entrada(nome, *quadros, dur=3.0):
+    juntas = {}
+    usadas = {k for q in quadros for k in q}
+    for k in usadas:
+        lista = []
+        for i, q in enumerate(quadros):
+            pesos = [(1.35, .65, 1.0)[j % 3] for j in range(len(quadros) - 1)]
+            t = dur * sum(pesos[:i]) / sum(pesos)
+            v = q.get(k, ())
+            v = (v,) if isinstance(v, int) else v
+            v = tuple(v) + (0,) * (6 - len(v))
+            lista.append((t,) + v)
+        juntas[NOMES[k]] = lista
+    anim("E_" + nome, dur, False, **juntas)
+
+def bracos(x, z=0, c=0):  # dois bracos espelhados + cotovelos
+    return dict(LS=(x, 0, -z), RS=(x, 0, z), LE=c, RE=c)
+def joelhos(c, y): return dict(R=(0, 0, 0, 0, y, 0), LH=c//2, RH=c//2, LK=-c, RK=-c)
+def P(*d, **k):
+    r = {}
+    for x in d: r.update(x)
+    r.update(k); return r
+N0 = {}
+abre = P(bracos(-20, 100, 20), W=25, N=35)
+fecha = P(bracos(80, -20, 130), W=-45, N=-35)
+chao = P(joelhos(100, -1), bracos(50, 15, 60), W=-35, N=-25)
+
+entrada("veneno", N0, P(bracos(110, -30, 120), W=-10, N=25), P(fecha, N=(-45, 20, 15)), P(chao, N=(30, -30)), P(chao, W=(-55, 25)), P(fecha, W=(-20, -25)), abre, N0)
+entrada("gelo", N0, P(bracos(60, -25, 115), W=-12, N=-15), P(bracos(62, -28, 118), W=(-14, 4), N=(-15, 6)), P(bracos(60, -25, 115), W=(-14, -4), N=(-15, -6)), P(chao), P(chao), P(abre, R=(0,0,0,0,.3,0)), N0, dur=3.6)
+entrada("fogo", N0, P(N=30, RS=(40, 0, 70), LS=(20, 0, -30)), P(LS=(120, 0, -40), LE=60, W=(10, 40)), P(RS=(120, 0, 40), RE=60, W=(10, -40)), P(joelhos(60, -.5), W=(-20, 30), LS=(60,0,-90), RS=(150,0,20)), P(W=(0, -50), LS=(150,0,-20), RS=(60,0,90)), P(abre, N=55), P(abre, N=55), N0)
+entrada("eletricidade", N0, P(bracos(0, 95), N=(0,0,40)), P(bracos(150, 20, 100), R=(0,0,8,0,.6,0)), P(bracos(-40, 60), N=(40,-40), R=(0,0,-12,0,.2,0)), P(bracos(90, 110, 90), R=(0,0,15,0,.9,0), LH=40, RK=-80), P(bracos(10, 40, 120), R=(0,0,-15,0,.5,0), RH=40, LK=-80), P(chao), N0, dur=2.6)
+entrada("cristal", N0, P(W=-30, N=-30, LH=20, LK=-40), P(joelhos(70, -.6), bracos(20, 30, 40), W=-50), P(joelhos(40, -.3), bracos(60, 50, 90), W=10), P(bracos(100, 75, 90), W=15, N=20), P(bracos(165, 30), W=20, N=40, R=(0,0,0,0,.4,0)), P(bracos(165, 30), W=20, N=40, R=(0,0,0,0,.4,0)), N0, dur=3.8)
+entrada("lava", N0, P(chao), P(joelhos(110, -1.3), RS=(70,0,10), LS=(70,0,-10), W=-60), P(joelhos(110, -1.3), bracos(120, 20), W=-20, N=10), P(joelhos(110, -1.3), bracos(20, 10), W=-75, N=-30), P(joelhos(50, -.4), bracos(-30, 50, 40), W=20, N=30), P(abre, LH=(0,0,-18), RH=(0,0,18), R=(0,0,0,0,-.2,0)), N0, dur=3.5)
+entrada("sombra", N0, P(R=(0,0,0,0,.6,0), N=-30, bracos=0) if False else P(R=(0,0,0,0,.6,0), N=-30), P(R=(-15,60,0,0,1.6,0), LS=(0,0,-40), RS=(0,0,40), N=40, LK=-20), P(R=(-25,180,0,0,2.4,0), N=50, W=25, LS=(-30,0,-60), RS=(-30,0,60), RK=-35), P(R=(-15,300,0,0,2.2,0), N=45, W=20, LS=(-20,0,-70), RS=(-20,0,70)), P(R=(0,360,0,0,1.8,0), W=-50, N=-40, LS=(80,0,30), RS=(80,0,-30), LH=80, RH=80, LK=-110, RK=-110), P(R=(0,360,0,0,0,0), chao=0) if False else P(R=(0,360,0,0,-.9,0), W=-30, LH=50, RH=50, LK=-100, RK=-100), P(R=(0,360,0,0,0,0)), dur=4.0)
+entrada("radiacao", N0, P(RS=(95,0,-10), RE=110, N=(-30,15)), P(LS=(95,0,10), LE=110, N=(-30,-15)), P(fecha, W=(-30,20)), P(chao, N=(40,45,30)), P(chao, N=(-10,-45,-30), W=(-20,-30,15)), P(joelhos(30,-.2), RS=(-30,0,120), LS=(60,0,-20), N=(0,0,45), W=(0,0,-25)), P(bracos(10,70,50), W=(-15,0,20)), N0)
+entrada("plasma", N0, P(bracos(90, -35, 40), W=-8), P(bracos(90, -40, 55), W=(-12, 25)), P(bracos(90, -40, 55), W=(-12, -25)), P(joelhos(40,-.3), bracos(70, -30, 100), N=-20), P(bracos(45, 90), R=(0,120,0,0,1.0,0), N=30), P(bracos(-10, 130), R=(0,360,0,0,1.4,0), N=45), P(R=(0,360,0,0,0,0)), dur=3.4)
+entrada("pedra", N0, P(W=-15, N=-25), P(joelhos(20,-.15), bracos(10, 15, 20), W=-25), P(joelhos(40,-.4), bracos(20, 25, 40), W=-35, N=-30), P(joelhos(100,-1.1), bracos(70, 10, 30), W=-55, N=-40), P(joelhos(100,-1.1), bracos(70, 10, 30), W=-55, N=-40), P(joelhos(20,-.1), bracos(160, 10, 20), W=20, N=20), P(joelhos(60,-.6), bracos(25, 30), W=-40), N0, dur=4.0)
+entrada("metal", N0, P(bracos(0, 30)), P(bracos(0, 60), N=(0,45)), P(bracos(90, 0), N=(0,45)), P(bracos(90, 0, 90), N=(0,-45), W=(0,35)), P(bracos(0, 90, 90), W=(0,-35)), P(bracos(180, 0), N=25), P(bracos(30, 25, 100), LH=(0,0,-12), RH=(0,0,12)), N0, dur=3.2)
+entrada("mutacao", N0, P(RS=(20,0,40), N=(0,-60)), P(RS=(60,0,90), RE=100, N=(10,-70), W=(0,-20,-10)), P(RS=(10,0,150), RE=30, LS=(90,0,30), LE=120, N=(30,-20,30)), P(chao, RS=(130,0,60), W=(-40,0,30)), P(W=(10,30,-30), N=(-20,40,-30), RS=(-40,0,100), LS=(20,0,-10)), P(RS=(90,0,0), RE=20, W=(-10,40)), N0)
+entrada("invisibilidade", N0, P(bracos(80, 0), N=-35), P(bracos(100, 20, 30), N=-40), P(bracos(130, -15, 130), N=-10), P(N=(0,60), LS=(30,0,-30)), P(N=(0,-60), RS=(30,0,30)), P(bracos(50, -30, 100), W=-35, R=(0,180,0,0,-.4,0)), P(R=(0,360,0,0,0,0)), dur=3.2)
+entrada("gigantismo", N0, P(joelhos(90,-1), bracos(30, 20, 120), W=-40), P(joelhos(90,-1), bracos(30, 20, 125), W=-45, N=-30), P(joelhos(10,0), bracos(20, 80, 110), W=20, N=20), P(bracos(90, 90, 130), W=15, LH=(0,0,-15), RH=(0,0,15)), P(bracos(150, 45, 100), W=30, N=45), P(RH=85, RK=-90, bracos=0) if False else P(bracos(40, 40, 60), RH=85, RK=-90), P(joelhos(50,-.5), bracos(20, 50, 40), W=-20), P(abre), N0, dur=4.2)
+entrada("miniatura", N0, P(bracos(0, 80), N=(0,0,20)), P(R=(0,0,0,0,.8,0), bracos=0) if False else P(bracos(160, 40), R=(0,0,0,0,.8,0), LK=-60, RK=-60), P(chao), P(bracos(150, 50), R=(0,0,0,0,.5,0), LK=-40, RK=-40), P(joelhos(120,-1.2), bracos(100, -10, 120), W=-60), P(joelhos(40,-.3), bracos(40, 60, 60), N=25), N0, dur=2.8)
+entrada("cosmico", N0, P(N=45, bracos=0) if False else P(N=45), P(bracos(40, 50), N=50, R=(0,0,0,0,.6,0)), P(bracos(20, 100), N=40, W=20, R=(0,60,0,0,1.6,0)), P(bracos(0, 130), N=30, W=25, R=(10,180,10,0,2.3,0), LK=-30), P(bracos(0, 130), N=30, W=25, R=(-10,300,-10,0,2.3,0), RK=-30), P(bracos(150, 20), R=(0,360,0,0,1.5,0), N=30), P(chao, R=(0,360,0,0,-1,0)), P(R=(0,360,0,0,0,0)), dur=4.2)
+entrada("vapor", N0, P(bracos(130, -25, 110), N=20), P(RS=(130,0,-20), RE=110, LS=(20,0,-80), W=(0,25,15)), P(LS=(130,0,20), LE=110, RS=(20,0,80), W=(0,-25,-15)), P(bracos(30, 100, 80), W=-30, R=(0,0,0,0,.3,0)), P(bracos(100, -20, 120), W=-40, R=(0,0,0,0,-.3,0)), P(abre), N0, dur=2.8)
+entrada("acido", N0, P(N=-45, RS=(75,0,0), LS=(75,0,0), RE=40, LE=40), P(bracos(110, -20, 130), N=-30), P(RS=(60,0,-40), RE=70, LS=(20,0,-60), W=(-15,20)), P(LS=(60,0,40), LE=70, RS=(20,0,60), W=(-15,-20)), P(chao, bracos(30, 70, 90)), P(joelhos(100,-1.2), bracos(100,-30,130), W=-70), abre, N0, dur=3.3)
+entrada("luz", N0, P(bracos(60, -25, 100), N=-25), P(bracos(30, 30, 20), N=10, R=(0,0,0,0,.4,0)), P(bracos(10, 70), N=30, R=(0,0,0,0,1.2,0)), P(bracos(0, 90), N=45, W=15, R=(0,0,0,0,1.8,0), LK=-15, RK=-35), P(bracos(0, 150), N=45, W=20, R=(0,0,0,0,2,0), RK=-30), P(bracos(0, 90), R=(0,0,0,0,1.0,0)), N0, dur=4.0)
+entrada("monstro", N0, P(W=-30, N=(0,0,30), LS=(30,0,-20)), P(chao, N=(-30,30)), P(joelhos(100,-1.1), bracos(120, 30, 130), W=-70, N=-45), P(joelhos(70,-.8), bracos(-40, 60, 60), W=35, N=55), P(joelhos(50,-.5), RS=(140,0,30), RE=40, W=(-30,35)), P(joelhos(50,-.5), LS=(140,0,-30), LE=40, W=(-30,-35)), P(abre, N=55, LH=(30,0,-20), RH=(30,0,20), LK=-50, RK=-50), P(abre, N=(55,15)), N0, dur=4.0)
+# fusoes
+entrada("r_fogo_gelo", N0, P(RS=(90,0,60), RE=90, LS=(10,0,-10), N=(0,-50)), P(LS=(90,0,-60), LE=90, N=(0,50)), P(fecha), P(joelhos(80,-.8), LS=(150,0,-30), RS=(-30,0,70), W=(0,35,25)), P(joelhos(80,-.8), RS=(150,0,30), LS=(-30,0,-70), W=(0,-35,-25)), abre, N0, dur=4.0)
+entrada("r_veneno_eletricidade", N0, P(bracos(80,-30,130), N=30), P(bracos(30,100), R=(0,0,18,0,.3,0)), P(fecha, R=(0,0,-18,0,0,0)), P(chao, N=(40,-40,20)), P(bracos(140,60,90), R=(0,0,14,0,1,0)), P(chao), abre, N0, dur=3.4)
+entrada("r_lava_cristal", N0, P(chao), P(joelhos(110,-1.3), bracos(150,20,30), W=15), P(joelhos(110,-1.3), bracos(60,5), W=-70), P(joelhos(110,-1.3), bracos(150,20,30), W=15), P(joelhos(110,-1.3), bracos(60,5), W=-70), P(bracos(160,45), N=40, R=(0,0,0,0,.5,0)), N0, dur=4.0)
+entrada("r_sombra_cosmico", N0, P(bracos(0,60), R=(0,0,0,0,1,0), N=30), P(bracos(0,100), R=(30,180,20,0,2.5,0)), P(bracos(150,40), R=(-30,450,-20,0,3,0), LK=-60), P(fecha, R=(0,600,0,0,2.2,0), LH=90, RH=90, LK=-120, RK=-120), P(abre, R=(0,720,0,0,2.4,0)), P(chao, R=(0,720,0,0,-1,0)), P(R=(0,720,0,0,0,0)), dur=4.6)
+entrada("r_metal_eletricidade", N0, P(bracos(90,0)), P(bracos(0,90,90), N=(0,50)), P(bracos(180,0), N=(0,-50)), P(bracos(90,90), R=(0,90,0,0,.8,0)), P(bracos(0,90), R=(0,270,0,0,.8,0)), P(joelhos(90,-1), bracos(40,10,100), R=(0,360,0,0,-1,0)), P(abre, R=(0,360,0,0,0,0)), P(R=(0,360,0,0,0,0)), dur=3.6)
+entrada("r_radiacao_mutacao", N0, P(LS=(30,0,-110), N=(0,60)), P(LS=(80,0,-150), LE=90, W=(0,30,30), N=(20,60,30)), P(chao, N=(40,-50,-30)), P(RS=(80,0,150), RE=90, W=(10,-30,-30)), P(fecha, W=(-55,0,25)), P(bracos(10,120,70), W=30, N=(40,0,40)), N0, dur=3.8)
+entrada("r_plasma_fogo", N0, P(bracos(70,-35,100), W=-35), P(joelhos(100,-1.1), bracos(70,-35,120), W=-55), P(joelhos(110,-1.2), bracos(75,-40,130), W=(-60,0,6)), P(bracos(-30,130), R=(0,0,0,0,1.8,0), N=50, W=30), P(bracos(-30,140), R=(0,360,0,0,2.0,0), N=50, W=30), P(chao, R=(0,360,0,0,-1,0)), P(R=(0,360,0,0,0,0)), dur=4.0)
+
+ATRASO = dict(Waist=.05, Neck=.14, LeftShoulder=.08, RightShoulder=.11, LeftElbow=.17, RightElbow=.2)
 def rbx(p): return (p[0], -p[2], p[1])
 def montar_cena():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
@@ -107,9 +167,10 @@ def exportar(cena, objs, base, inicio):
         total = int(round(dur * 20))
         dados = {jn: [] for jn in juntas}
         for k in range(total + 1):
-            f = inicio[nome] + k * FPS / 20
-            cena.frame_set(int(f), subframe=f - int(f))
             for jn in juntas:
+                atraso = ATRASO.get(jn, 0) if nome.startswith("E_") else 0
+                f = inicio[nome] + max(0, k / 20 - atraso) * FPS
+                cena.frame_set(int(f), subframe=f - int(f))
                 o = objs[jn]
                 e = [math.degrees(a) for a in o.rotation_euler]
                 d = [a - b for a, b in zip(o.location, base[jn])]
@@ -122,4 +183,6 @@ def exportar(cena, objs, base, inicio):
         arq.write("\n".join(linhas + ["}", ""]))
 
 if __name__ == "__main__":
-    exportar(*montar_cena())
+    cena_pronta = montar_cena()
+    exportar(*cena_pronta)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "animacoes.blend"), copy=True)

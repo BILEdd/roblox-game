@@ -17,7 +17,7 @@ Balao.Falas = {
 }
 
 function Balao.Falar(parte, texto, cor, segundos)
-	if not (parte and parte.Parent and parte.Parent:FindFirstChildOfClass("Humanoid")) then return end
+	if not (parte and parte.Parent and (parte:GetAttribute("Fala") or parte.Parent:FindFirstChildOfClass("Humanoid"))) then return end
 	if parte and parte.Parent then
 		remoto:FireAllClients(parte, texto, cor, segundos or 2.5)
 	end

@@ -412,7 +412,7 @@ RunService.Stepped:Connect(function()
 				local alvo = m.Transform
 				if juntas then
 					alvo = juntas[m.Name] or CFrame.identity
-					if nome ~= "Desmaio" and nome ~= "Dormir" then -- respiração discreta por cima de qualquer pose
+					if nome == "Medo" or nome == "Ofegante" then -- respiração discreta por cima de qualquer pose
 						if m.Name == "Waist" then alvo *= A(folego * 1.2) end
 						if m.Name == "Neck" then alvo *= A(-folego * 0.8) end
 					end
